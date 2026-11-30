@@ -5,6 +5,7 @@ src/**/*.js
 src/**/*.js.map
 node_modules
 scripts/ui-preview/.tmp-*.mjs
+l10n/**/*.tmp
 media/codicons/
 .vscode-test/
 coverage/

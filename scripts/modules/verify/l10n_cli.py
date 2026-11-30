@@ -331,12 +331,17 @@ def run_non_interactive() -> int:
             _write_audit_report(final)
         return 0
 
-    run_sync()
+    # Treat --prompt-preview as dry for the sync phase too — preview should
+    # never write files (bug 132).
+    sync_dry = args.dry_run or args.prompt_preview
+    run_sync(dry_run=sync_dry)
+    # Track whether the translate pass had errors (bug 133)
+    translate_ok = True
     if args.run_mode == "translate":
         targets = _resolve_targets(args)
         if targets is None:
             return 1
-        run_translate(
+        translate_ok = run_translate(
             targets, dry_run=args.dry_run,
             prompt_preview=args.prompt_preview, scope=args.scope,
         )
@@ -347,4 +352,5 @@ def run_non_interactive() -> int:
     _write_audit_report(final)
     if args.verbose and final.has_gaps:
         print_untranslated_detail(final, max_entries=None)
-    return 0
+    # Exit non-zero when translation had errors so callers detect failure
+    return 0 if translate_ok else 1

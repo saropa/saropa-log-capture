@@ -97,6 +97,25 @@ def extract_ts_strings(filepath: Path) -> dict[str, str]:
     for key, start in key_positions:
         remaining = src[start:]
 
+        # Find the value span: everything up to the trailing comma / closing brace
+        comma_pos = remaining.find(",\n")
+        if comma_pos == -1:
+            # Last property before closing brace.
+            comma_pos = remaining.find("\n}")
+        raw = remaining[:comma_pos] if comma_pos != -1 else remaining
+
+        # Check for concatenation: 'a' + 'b' (must be detected before the
+        # single-literal branches, which would truncate at the first quote)
+        if "+" in raw:
+            parts: list[str] = []
+            for part_match in re.finditer(
+                r"""['"]([^'"\\]*(?:\\.[^'"\\]*)*)['"]""", raw
+            ):
+                parts.append(_unescape(part_match.group(1)))
+            if parts:
+                result[key] = "".join(parts)
+                continue
+
         # Try single-quoted string
         sq = re.match(r"'((?:[^'\\]|\\.)*)'", remaining)
         if sq:
@@ -109,21 +128,15 @@ def extract_ts_strings(filepath: Path) -> dict[str, str]:
             result[key] = _unescape(dq.group(1))
             continue
 
-        # Multi-line concatenated string: collect all quoted parts up to
-        # the trailing comma that ends the property.
-        comma_pos = remaining.find(",\n")
-        if comma_pos == -1:
-            # Last property before closing brace.
-            comma_pos = remaining.find("\n}")
+        # Fallback: collect all quoted parts in the span
         if comma_pos != -1:
-            raw = remaining[:comma_pos]
-            parts: list[str] = []
+            fallback_parts: list[str] = []
             for part_match in re.finditer(
                 r"""['"]([^'"\\]*(?:\\.[^'"\\]*)*)['"]""", raw
             ):
-                parts.append(_unescape(part_match.group(1)))
-            if parts:
-                result[key] = "".join(parts)
+                fallback_parts.append(_unescape(part_match.group(1)))
+            if fallback_parts:
+                result[key] = "".join(fallback_parts)
 
     return result
 
@@ -133,11 +146,34 @@ def extract_all_source_strings() -> dict[str, str]:
 
     Globbed so new registries (strings-viewer, strings-webview, future splits)
     flow through audit/sync/translate automatically. Sorted for a deterministic
-    merge; keys are namespaced per file so collisions are not expected.
+    merge. Duplicate keys across files are detected and warned (they silently
+    shadow by merge order).
     """
     merged: dict[str, str] = {}
+    # Track which file each key came from for duplicate detection
+    key_sources: dict[str, str] = {}
     for path in sorted(STRINGS_DIR.glob(SOURCE_GLOB)):
-        merged.update(extract_ts_strings(path))
+        file_strings = extract_ts_strings(path)
+        for key, value in file_strings.items():
+            if key in merged:
+                # Warn on value mismatch — identical duplicates are still
+                # wasteful but divergent duplicates are a bug.
+                if merged[key] != value:
+                    import sys
+                    sys.stderr.write(
+                        f"WARNING: key '{key}' defined in both "
+                        f"{key_sources[key]} and {path.name} "
+                        f"with DIFFERENT values\n"
+                    )
+                else:
+                    import sys
+                    sys.stderr.write(
+                        f"WARNING: key '{key}' duplicated in both "
+                        f"{key_sources[key]} and {path.name}\n"
+                    )
+            else:
+                key_sources[key] = path.name
+            merged[key] = value
     return merged
 
 
@@ -227,9 +263,9 @@ class AuditResult:
 
     @property
     def has_gaps(self) -> bool:
-        """True if any locale has missing or untranslated strings."""
+        """True if any locale has missing, untranslated, or orphan strings."""
         return any(
-            lc.missing_count > 0 or lc.untranslated_count > 0
+            lc.missing_count > 0 or lc.untranslated_count > 0 or lc.orphan_count > 0
             for lc in self.locale_coverage
         )
 
@@ -638,11 +674,12 @@ def write_gap_export(
 # ---------------------------------------------------------------------------
 
 
-def sync_english_bundle() -> tuple[int, int, int]:
+def sync_english_bundle(*, dry_run: bool = False) -> tuple[int, int, int]:
     """Update bundle.l10n.json to match TS source strings.
 
     Returns (added, kept, removed). Orphan keys are dropped; new keys are
     added as identity maps (English → English). Existing values are preserved.
+    When ``dry_run`` is True, computes counts but writes nothing.
     """
     all_strings = extract_all_source_strings()
 
@@ -669,13 +706,14 @@ def sync_english_bundle() -> tuple[int, int, int]:
 
     removed = sum(1 for k in en_keys if k not in expected_values)
 
-    # Atomic write: write to .tmp then rename so an interrupted sync never
-    # leaves a truncated bundle on disk.
-    tmp = EN_BUNDLE_PATH.with_suffix(".tmp")
-    tmp.write_text(
-        json.dumps(new_bundle, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    tmp.replace(EN_BUNDLE_PATH)
+    if not dry_run:
+        # Atomic write: write to .tmp then rename so an interrupted sync never
+        # leaves a truncated bundle on disk.
+        tmp = EN_BUNDLE_PATH.with_suffix(".tmp")
+        tmp.write_text(
+            json.dumps(new_bundle, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        tmp.replace(EN_BUNDLE_PATH)
 
     return added, kept, removed

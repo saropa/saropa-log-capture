@@ -130,7 +130,7 @@ export async function runGroupSelectedSessions(
     uris: readonly vscode.Uri[],
 ): Promise<void> {
     if (uris.length === 0) {
-        vscode.window.showWarningMessage('Select at least one log file to group.');
+        vscode.window.showWarningMessage(t('msg.selectAtLeastOneToGroup'));
         return;
     }
     const store = historyProvider.getMetaStore();
@@ -144,15 +144,15 @@ export async function runGroupSelectedSessions(
         historyProvider.refresh();
         if (uris.length === 1) {
             // A single-member "group" is effectively just a manual clear \u2014 still valid, user had a reason.
-            vscode.window.showInformationMessage(`Removed group membership from the selected log.`);
+            vscode.window.showInformationMessage(t('msg.removedGroupMembership'));
         } else {
-            vscode.window.showInformationMessage(
-                `Grouped ${stamped.length} log${stamped.length === 1 ? '' : 's'} into a single Session.`,
-            );
+            // bug_141: plural suffix built before passing to t() — l10n templates are flat strings.
+            const logCount = `${stamped.length} log${stamped.length === 1 ? '' : 's'}`;
+            vscode.window.showInformationMessage(t('msg.groupedLogs', logCount));
         }
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        vscode.window.showErrorMessage(`Could not group selected sessions: ${msg}`);
+        vscode.window.showErrorMessage(t('msg.couldNotGroup', msg));
     }
 }
 
@@ -170,7 +170,7 @@ export async function runUngroupSession(
     uris: readonly vscode.Uri[],
 ): Promise<void> {
     if (uris.length === 0) {
-        vscode.window.showWarningMessage('Select a grouped log file to ungroup.');
+        vscode.window.showWarningMessage(t('msg.selectGroupedToUngroup'));
         return;
     }
     const store = historyProvider.getMetaStore();
@@ -185,7 +185,7 @@ export async function runUngroupSession(
             if (meta?.groupId) { groupIds.add(meta.groupId); }
         }
         if (groupIds.size === 0) {
-            vscode.window.showInformationMessage('Selected log is not part of a group.');
+            vscode.window.showInformationMessage(t('msg.notPartOfGroup'));
             return;
         }
         // Fan out: every file in the metadata map whose groupId is in our set gets cleared.
@@ -200,13 +200,13 @@ export async function runUngroupSession(
         }
         await store.stampGroupIdBatch(toClear, undefined);
         historyProvider.refresh();
-        vscode.window.showInformationMessage(
-            `Ungrouped ${toClear.length} log${toClear.length === 1 ? '' : 's'} ` +
-            `from ${groupIds.size} group${groupIds.size === 1 ? '' : 's'}.`,
-        );
+        // bug_141: plural suffixes built before passing to t().
+        const logDesc = `${toClear.length} log${toClear.length === 1 ? '' : 's'}`;
+        const groupDesc = `${groupIds.size} group${groupIds.size === 1 ? '' : 's'}`;
+        vscode.window.showInformationMessage(t('msg.ungroupedLogs', logDesc, groupDesc));
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        vscode.window.showErrorMessage(`Could not ungroup: ${msg}`);
+        vscode.window.showErrorMessage(t('msg.couldNotUngroup', msg));
     }
 }
 
@@ -230,7 +230,7 @@ export async function runOpenSessionGroup(
     uris: readonly vscode.Uri[],
 ): Promise<void> {
     if (uris.length === 0) {
-        vscode.window.showWarningMessage('Select one or more log files to open as a merged group.');
+        vscode.window.showWarningMessage(t('msg.selectToOpenMerged'));
         return;
     }
     try {
@@ -238,7 +238,7 @@ export async function runOpenSessionGroup(
         await viewerProvider.loadFromFiles(expanded);
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        vscode.window.showErrorMessage(`Could not open session group: ${msg}`);
+        vscode.window.showErrorMessage(t('msg.couldNotOpenGroup', msg));
     }
 }
 
@@ -315,7 +315,7 @@ export async function runAddGroupToCollection(
     uris: readonly vscode.Uri[],
 ): Promise<void> {
     if (uris.length === 0) {
-        vscode.window.showWarningMessage('Select a grouped log file to pin its group to a collection.');
+        vscode.window.showWarningMessage(t('msg.selectGroupedToPin'));
         return;
     }
     try {
@@ -324,7 +324,7 @@ export async function runAddGroupToCollection(
         const all = await store.loadAllMetadata(logDir);
         const groupLabels = collectGroupsToPin(uris, all);
         if (groupLabels.size === 0) {
-            vscode.window.showInformationMessage('None of the selected logs are part of a group. Use "Add to Collection" for standalone files.');
+            vscode.window.showInformationMessage(t('msg.noGroupsSelected'));
             return;
         }
         const collection = await resolveOrPickCollection(collectionStore, undefined);
@@ -336,7 +336,7 @@ export async function runAddGroupToCollection(
         vscode.window.showInformationMessage(t('msg.sourceAddedToCollection', label, collection.name));
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        vscode.window.showErrorMessage(`Could not add group to collection: ${msg}`);
+        vscode.window.showErrorMessage(t('msg.couldNotAddGroupToCollection', msg));
     }
 }
 

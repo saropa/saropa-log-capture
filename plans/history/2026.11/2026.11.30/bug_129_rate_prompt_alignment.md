@@ -111,6 +111,31 @@ Rewrite `rate-notice.ts` and `rate-notice-helpers.ts` to the behavior above, mov
 
 ## Changes Made
 
+- `rate-notice.ts`: Rewritten — counts successful sessions instead of activations; 4-button toast (Marketplace, Open VSX, Not now, Don't ask again); in-flight guard prevents stacked toasts; migrates legacy `slc.rateOutcome` and `slc.rateActivationCount` keys; `Thenable` rejection handler releases the guard on host errors
+- `rate-notice-helpers.ts`: New threshold formula `useCount >= 2 + deferrals * 10`; replaces fixed `RATE_ACTIVATION_THRESHOLD = 15`
+- `session-manager-stop.ts`: Added `onSuccessfulSession` callback to `StopSessionDeps`; called after `finalizeSession` when `stats.lineCount > 0`
+- `session-manager.ts`: Added `onSuccessfulSession` property to `SessionManagerImpl`
+- `extension-activation.ts`: Removed activation-time `setTimeout` call; wired `sessionManager.onSuccessfulSession` to `maybePromptAfterSession(context)`
+- `strings-b.ts`: Replaced `rate.prompt` with plain-text message (no markdown links — VS Code toasts don't render them); added `rate.action.rateMarketplace`, `rate.action.rateOpenVsx`, `rate.action.dontAskAgain`; removed `rate.action.rate`
+- `CHANGELOG.md`: Added `[9.10.0]` section
+- `package.json`: Bumped version to 9.10.0
+
 ## Tests Added
+
+- `rate-notice-helpers.test.ts`: Rewritten for the new 3-parameter API — threshold boundary, deferral-shifted threshold, dismissal suppression, describe reasons with deferrals (9 assertions across 9 test cases, all passing)
+
+## Finish Report (2026-11-30)
+
+The rating prompt in Saropa Log Capture v9.9.0 counted extension activations (threshold 15) and offered a single Marketplace review button. The shared Saropa prompt pattern counts actual feature use instead, prompts earlier (2nd successful use), offers both Marketplace and Open VSX review buttons, and defers by 10 more uses on "Not now".
+
+The rewrite replaces `rate-notice.ts` and `rate-notice-helpers.ts` entirely. The trigger moved from a 15-second `setTimeout` in `extension-activation.ts` to an `onSuccessfulSession` callback fired by `session-manager-stop.ts` after `finalizeSession` when the session captured at least one line. `SessionManagerImpl` exposes the callback as a public property, set during activation.
+
+Key design decisions:
+- **Plain-text message** — the bug doc's markdown links (`[text](url)`) were stripped because `showInformationMessage` renders plain text only; inline links would appear as literal brackets. The rate buttons and "Report an issue" in the message text serve the same purpose.
+- **`Thenable` rejection handler** (second arg to `.then()`) instead of `.catch()` — `showInformationMessage` returns `Thenable`, not `Promise`.
+- **In-flight guard placed after use count increment** — sessions arriving while a toast is open still count toward the threshold, preventing threshold drift.
+- **Legacy key cleanup** — both `slc.rateOutcome` and `slc.rateActivationCount` are cleared on first migration, so the branch runs at most once.
+- **`RateLabels` interface** — groups the four button labels into a single parameter to stay within the 4-parameter function limit.
+- **`stats.lineCount` as trigger** — counts raw lines written to the log file (pre-filter); a session producing only system/boilerplate lines still qualifies as "real output".
 
 ## Commits

@@ -109,11 +109,10 @@ def _prompt_on_l10n_gap() -> str:
         # Native input() (no readline — see the bootstrap note in publish.py).
         raw = input("  Choice [r]: ").strip().lower()
     except (EOFError, KeyboardInterrupt):
-        # Non-interactive / piped stdin: ignore so CI neither hangs on input
-        # nor loops forever on retry. l10n coverage has always been non-fatal
-        # at publish time, so continuing preserves prior behavior.
+        # Non-interactive / piped stdin: abort so l10n gaps cannot silently
+        # slip through in CI or piped runs. Use --allow-l10n-gaps to override.
         print()
-        return "ignore"
+        return "abort"
 
     if raw in ("i", "ignore"):
         return "ignore"
@@ -227,6 +226,10 @@ def run_build_and_validate(
     # Fill gaps by hand with `python scripts/translate_l10n.py`.
     while True:
         if run_step("l10n bundle alignment", check_l10n_bundles, results):
+            break
+        # --allow-l10n-gaps skips the prompt and continues despite gaps
+        if getattr(args, "allow_l10n_gaps", False):
+            warn("Ignoring l10n gaps (--allow-l10n-gaps); continuing pipeline.")
             break
         action = _prompt_on_l10n_gap()
         if action == "retry":

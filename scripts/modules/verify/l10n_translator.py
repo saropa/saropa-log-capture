@@ -413,7 +413,8 @@ def _finalize_locale(
         del bundle[k]
     if not dry_run:
         _save_bundle(path, bundle)
-        save_provenance(locale, provenance_updates)
+        # Pass canonical_keys so orphaned provenance records are pruned
+        save_provenance(locale, provenance_updates, canonical_keys=canonical_keys)
 
 
 def translate_locale(

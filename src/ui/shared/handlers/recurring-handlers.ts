@@ -7,6 +7,7 @@
 
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { t } from '../../../l10n';
 import { getLogDirectoryUri } from '../../../modules/config/config';
 import { aggregateSignals } from '../../../modules/misc/cross-session-aggregator';
 import { enrichHotFilesWithFreshness } from '../../../modules/misc/hot-file-freshness';
@@ -195,7 +196,7 @@ export async function handleAcceptFilterSuggestion(id: string, pattern: string, 
             await cfg.update('exclusions', [...cur, pattern], vscode.ConfigurationTarget.Workspace);
         } catch {
             /* Settings write failure: surface to user, do not mark suggestion accepted. */
-            void vscode.window.showErrorMessage(`Failed to add exclusion: ${pattern}`);
+            void vscode.window.showErrorMessage(t('msg.failedToAddExclusion', pattern));
             return;
         }
     }

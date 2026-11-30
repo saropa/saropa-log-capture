@@ -31,14 +31,14 @@ export function buildCiTokenCmd(
             if (token === undefined) { return; }
             const trimmed = token.trim();
             if (!trimmed) {
-                void vscode.window.showWarningMessage('Empty value not stored.');
+                void vscode.window.showWarningMessage(t('msg.emptyValueNotStored'));
                 return;
             }
             await setFn(context, trimmed);
-            void vscode.window.showInformationMessage(`Build/CI: ${label} token stored.`);
+            void vscode.window.showInformationMessage(t('msg.ciTokenStored', label));
         } else if (clearFn) {
             await clearFn(context);
-            void vscode.window.showInformationMessage(`Build/CI: ${label} token cleared.`);
+            void vscode.window.showInformationMessage(t('msg.ciTokenCleared', label));
         }
     });
 }

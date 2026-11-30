@@ -21,6 +21,7 @@
  */
 
 import * as vscode from 'vscode';
+import { t } from '../../l10n';
 import { compareLogSessionsWithDbFingerprints, DiffResult } from '../../modules/misc/diff-engine';
 import {
     findFirstPhysicalLineForDriftFingerprintInLog,
@@ -166,7 +167,7 @@ export class SessionComparisonPanel implements vscode.Disposable {
             line = findFirstPhysicalLineForDriftFingerprintInLog(Buffer.from(raw).toString('utf-8'), fp);
         }
         if (line === undefined) {
-            void vscode.window.showWarningMessage('Could not find that SQL fingerprint in this log file.');
+            void vscode.window.showWarningMessage(t('msg.sqlFingerprintNotFound'));
             return;
         }
         const doc = await vscode.workspace.openTextDocument(uri);

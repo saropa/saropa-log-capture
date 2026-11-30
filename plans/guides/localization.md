@@ -5,8 +5,8 @@ source-of-truth files, the runtime utilities, the translation toolchain, the
 coverage gates, and the exact workflows for adding strings, auditing, and
 translating.
 
-> **Hard rule first:** the machine-translation pipeline (NLLB / Google) is **never**
-> run unattended and **never** runs at publish time. An unattended NLLB GPU job once
+> **Hard rule first:** the machine-translation pipeline (Qwen via Ollama) is **never**
+> run unattended and **never** runs at publish time. An unattended GPU job once
 > locked a developer's machine mid-release. Translation is a deliberate, operator-run
 > step (`python scripts/translate_l10n.py`). See [Never translate unattended](#never-translate-unattended).
 
@@ -25,8 +25,8 @@ VS Code renders it.
 | Source of truth | `package.nls.json` (flat `key: value`) | `src/l10n/strings-*.ts` (symbolic key → English) |
 | Translated files | `package.nls.<locale>.json` | `l10n/bundle.l10n.<locale>.json` |
 | Referenced as | `%key%` inside `package.json` | `t('key')` (host) / `vt('key')` (webview) |
-| Key count | 487 | 1608 |
-| Translation tool | **none** — hand-edited / `sync-nls-title-keys.js` | `scripts/translate_l10n.py` (NLLB/Google) |
+| Key count | 546 | 2253 |
+| Translation tool | **none** — hand-edited / `sync-nls-title-keys.js` | `scripts/translate_l10n.py` (Qwen via Ollama) |
 | Coverage today | 22–37% per locale | ~98% per locale |
 | Guards | `verify-nls`, `verify:nls-coverage`, activation notice | publish-time audit + `translate_l10n.py` audit |
 
@@ -101,6 +101,15 @@ untranslated.
 > Policy: **notify, do not gate.** We keep shipping every locale file (VS Code controls
 > selection; the viewer is already complete). We do not remove locale files below a
 > threshold. The notice is the entire user-facing mechanism.
+
+### Known English-only content
+
+The six **walkthrough markdown pages** (`media/walkthrough/*.md`) are referenced by
+literal path in `package.json` and are **English-only by design**. VS Code walkthroughs
+support per-locale markdown via `%key%` NLS paths pointing to per-locale files, but the
+walkthrough content changes frequently and the maintenance cost of translated copies
+outweighs the benefit at current coverage levels. This is a deliberate decision, not an
+oversight — revisit when manifest NLS coverage exceeds 80% across locales.
 
 ---
 
@@ -203,8 +212,11 @@ launcher (UTF-8 stdout + interactive-vs-CLI dispatch). The pipeline lives in
 |---|---|
 | `l10n_cli.py` | Interactive menu + `--run-mode` arg parsing |
 | `l10n_bundle_audit.py` | Data layer: extract source strings, audit, English sync, report + gap export |
-| `l10n_translator.py` | Translation engine loop (NLLB → Google), network safeguards, scopes |
-| `l10n_nllb_engine.py` | Offline NLLB-200-3.3B engine wrapper |
+| `l10n_translator.py` | Translation engine loop (Qwen via Ollama), validation, scopes |
+| `l10n_qwen_engine.py` | Offline Qwen 3 engine wrapper (14B / 8B / 4B ladder, GPU-selected) |
+| `l10n_quality_audit.py` | Round-trip translation quality audit (reverse-translate samples via Qwen) |
+| `l10n_sentences.py` | Sentence segmentation shared by the translator, gap export and importer |
+| `l10n_console.py` | Color helpers for the l10n CLI (wraps the publish palette) |
 | `l10n_brands.py` | Brand / acronym / verified-identity shielding |
 | `l10n_provenance.py` | Per-key engine provenance + quality model |
 | `l10n_audit_display.py` | Console audit table + gap detail |
@@ -224,9 +236,10 @@ classifies, per locale:
 
 ### Brand shielding ([l10n_brands.py](../../scripts/modules/verify/l10n_brands.py))
 
-Brand names must appear verbatim in every locale (Google mangles them —
+Brand names must appear verbatim in every locale (MT engines mangle them —
 "Saropa Lints" → "Saropa-Fusseln"). Before translation, brand tokens are swapped for
-`<B0>`, `<B1>` placeholders, translated, then restored and validated; a translation
+opaque sentinel placeholders (`XBQ<L1><L2>VKZ` format — consonant clusters that never
+appear in natural text), translated, then restored and validated; a translation
 that drops a brand is rejected and retried once. Categories:
 
 - **`BRAND_ONLY_STRINGS` / `BRAND_TOKENS`** — forced English in **every** locale
@@ -240,23 +253,19 @@ that drops a brand is rejected and retried once. Categories:
 
 Each translation records the engine that produced it in `l10n/provenance/<locale>.json`.
 
-- **High quality** (never re-translated): `nllb`, `manual`, `gemini`,
+- **High quality** (never re-translated): `qwen`, `manual`, `gemini`,
   `translation_memory`, `identity`.
-- **Low quality** (upgrade candidates): `google`, `mymemory`, `libretranslate`,
-  `lingva`, `argos`, and — critically — **`untracked`** (a translated key with no
-  provenance record). Every pre-provenance translation classifies as untracked = low,
-  which is exactly what lets the "upgrade low-quality" pass sweep old Google output
-  into NLLB.
+- **Low quality** (upgrade candidates): `nllb`, `google`, `mymemory`,
+  `libretranslate`, `lingva`, `argos`, `legacy_pre_provenance`, and — critically —
+  **`untracked`** (a translated key with no provenance record). Every pre-provenance
+  translation classifies as untracked = low, which is exactly what lets the
+  "upgrade low-quality" pass sweep old output into Qwen.
 
-### Engines ([l10n_translator.py](../../scripts/modules/verify/l10n_translator.py))
+### Engine ([l10n_qwen_engine.py](../../scripts/modules/verify/l10n_qwen_engine.py))
 
-- **NLLB-200-3.3B (offline)** — used automatically **only when its model is already
-  cached** (higher quality, no rate limits). A machine without it falls back silently
-  to Google rather than triggering a 7 GB download. The chosen engine is announced once.
-- **Google Translate** (via `deep-translator`) — fallback. Wrapped in network
-  safeguards: 8 s socket timeout (the original "lock-up at step 9" was an
-  un-timed-out request), 0.2 s throttle, one retry with backoff, and a circuit
-  breaker that aborts after 5 consecutive network failures (wholesale rate-limiting).
+- **Qwen 3 (offline, via Ollama)** — the sole translation engine. Auto-selects the
+  largest model that fits in GPU VRAM from the Qwen 3 ladder (14B / 8B / 4B). When
+  Qwen fails on a string, the English source is kept — no external fallback.
 
 Bundles are written atomically; a CTRL-C during a long run saves everything
 translated so far (the `finally` in `translate_locale`), so a multi-hour run is
@@ -270,7 +279,7 @@ The translate step takes a `scope` that decides which keys it touches:
 |---|---|---|
 | `missing` | only keys **absent** from the bundle | the publish pipeline (never re-sends en-copies) |
 | `gaps` | absent keys **and** en-copies (value == English) | the deliberate `translate_l10n.py` run |
-| `low_quality` | existing real translations whose provenance is **weak/untracked** | the Google → NLLB upgrade pass |
+| `low_quality` | existing real translations whose provenance is **weak/untracked** | the upgrade-to-Qwen pass |
 
 Existing real translations are never overwritten by a gap fill; a failed low-quality
 upgrade keeps the existing value rather than regressing it to English.
@@ -290,7 +299,7 @@ upgrade keeps the existing value rather than regressing it to English.
    `bundle.l10n.json` gains the new English entry. (This is mechanical key alignment, not
    translation.)
 4. The string now ships **in English in every locale** until a deliberate translate
-   pass fills it. That is acceptable and expected; do **not** run NLLB to close it as
+   pass fills it. That is acceptable and expected; do **not** run Qwen to close it as
    part of the feature change.
 5. Update [CHANGELOG.md](../../CHANGELOG.md).
 
@@ -346,7 +355,7 @@ shows the same audit then a menu.
 Interactive menu options:
 
 - **3 / 4** — Sync + translate **gaps** (all locales / specific).
-- **5 / 6** — Sync + **upgrade low-quality** → NLLB (all / specific).
+- **5 / 6** — Sync + **upgrade low-quality** → Qwen (all / specific).
 
 Non-interactive:
 
@@ -386,7 +395,7 @@ in [checks_build.py](../../scripts/modules/publish/checks_build.py) →
 | `translate_l10n.py --run-mode audit` | Runtime | per-locale coverage + quality split | manual / publish Step 9 |
 | publish Step 9 | Runtime | English bundle aligned; gaps reported | publish |
 
-**Key-parity and value-coverage are different claims.** `verify-nls` passing ("487
+**Key-parity and value-coverage are different claims.** `verify-nls` passing ("546
 keys aligned") does **not** mean the manifest is translated — `verify:nls-coverage`
 measures that, separately. Never report one as if it were the other.
 
@@ -396,15 +405,14 @@ measures that, separately. Never report one as if it were the other.
 
 This is a hard prohibition, not a preference:
 
-- **Never** run NLLB, a Google/`deep-translator` pass, or any `--scope`/`--run-mode
-  translate` job without an explicit, in-the-moment instruction from the operator that
-  names that specific run.
+- **Never** run Qwen/Ollama or any `--scope`/`--run-mode translate` job without an
+  explicit, in-the-moment instruction from the operator that names that specific run.
 - **The publish pipeline never translates.** Approving a feature, a string, or "fix the
   locales" authorizes code changes only — never a translation run.
 - Adding **source-language** keys (English) and running the **English sync** is *not*
   translation and is always fine. Only the MT step is gated.
 
-Reason: an unattended NLLB GPU job locked a developer's machine mid-release and caused
+Reason: an unattended GPU job locked a developer's machine mid-release and caused
 repeated session timeouts. When translation looks necessary, **stop, state the exact
 command, and wait.**
 
@@ -412,13 +420,10 @@ command, and wait.**
 
 ## 8. Adding a new locale
 
-1. Manifest: add `package.nls.<locale>.json` with all 487 keys (English to start);
+1. Manifest: add `package.nls.<locale>.json` with all 546 keys (English to start);
    `npm run verify-nls` enforces completeness.
 2. Runtime: create `l10n/bundle.l10n.<locale>.json` (even `{}` is fine — the audit and
-   translator discover it from disk via `get_translation_locales()`), and add the
-   locale → ISO mapping in `_LOCALE_MAP` in
-   [l10n_translator.py](../../scripts/modules/verify/l10n_translator.py) if its code
-   differs from the bundle tag (e.g. `pt-br` → `pt`).
+   translator discover it from disk via `get_translation_locales()`).
 3. Run an audit, then a deliberate translate pass for the new locale.
 4. `npm run generate:nls-coverage` and update the README locale count + badge.
 

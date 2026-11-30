@@ -45,9 +45,27 @@ ENGINE_UNTRACKED = "untracked"
 ENGINE_IDENTITY = "identity"
 
 # High quality — never an upgrade candidate.
+# Includes per-model ladder stamps (qwen3_8b_local, qwen3_14b_local, …) so
+# the quality gate recognises them without maintaining an exact list.
 HIGH_QUALITY_ENGINES = frozenset({
     ENGINE_QWEN, ENGINE_MANUAL, ENGINE_IDENTITY, "translation_memory", "gemini",
 })
+
+
+def is_high_quality(engine: str | None) -> bool:
+    """True if the engine counts as high quality.
+
+    Matches exact names in HIGH_QUALITY_ENGINES and any qwen ladder stamp
+    (``qwen*_local`` pattern from the model ladder in l10n_qwen_engine.py).
+    """
+    if engine is None:
+        return False
+    if engine in HIGH_QUALITY_ENGINES:
+        return True
+    # Ladder stamps like "qwen3_8b_local", "qwen3_14b_local"
+    if engine.startswith("qwen") and engine.endswith("_local"):
+        return True
+    return False
 # Low quality — produced by a weaker MT engine. Upgrade candidates.
 LOW_QUALITY_ENGINES = frozenset({
     ENGINE_NLLB, ENGINE_GOOGLE, "mymemory", "libretranslate", "lingva", "argos",
@@ -66,15 +84,13 @@ def is_low_quality(engine: str | None) -> bool:
     """True if an engine's output should be upgraded.
 
     Untracked (None / the untracked sentinel) and any explicitly low engine
-    count as low. High-quality and identity engines do not. An unrecognized
-    engine name is treated as low — better to re-translate an unknown than to
-    silently trust it.
+    count as low. High-quality engines (including qwen ladder stamps) do not.
+    An unrecognized engine name is treated as low — better to re-translate an
+    unknown than to silently trust it.
     """
     if engine is None or engine == ENGINE_UNTRACKED:
         return True
-    if engine in HIGH_QUALITY_ENGINES:
-        return False
-    return True
+    return not is_high_quality(engine)
 
 
 def is_forced_identity(key: str, locale: str) -> bool:
@@ -112,17 +128,32 @@ def load_provenance(locale: str) -> dict[str, str]:
         return {}
 
 
-def save_provenance(locale: str, updates: dict[str, str]) -> None:
+def save_provenance(
+    locale: str,
+    updates: dict[str, str],
+    *,
+    canonical_keys: set[str] | None = None,
+) -> None:
     """Merge ``updates`` into the locale's provenance and write atomically.
 
-    No-op when ``updates`` is empty. Existing records are kept; only the keys in
-    ``updates`` are overwritten — so a partial run records what it produced
-    without clobbering untouched keys. Sorted keys keep the diff stable.
+    No-op when ``updates`` is empty AND no pruning is needed. Existing records
+    are kept; only the keys in ``updates`` are overwritten — so a partial run
+    records what it produced without clobbering untouched keys. When
+    ``canonical_keys`` is provided, any provenance record whose key is not in
+    the set is removed (keeps provenance in sync with the bundle). Sorted keys
+    keep the diff stable.
     """
-    if not updates:
+    if not updates and canonical_keys is None:
         return
     data = load_provenance(locale)
     data.update(updates)
+    # Prune provenance records for keys no longer in the bundle
+    if canonical_keys is not None:
+        orphans = [k for k in data if k not in canonical_keys]
+        for k in orphans:
+            del data[k]
+    if not data and not updates:
+        return
     PROVENANCE_DIR.mkdir(parents=True, exist_ok=True)
     path = _provenance_path(locale)
     tmp = path.with_suffix(".tmp")

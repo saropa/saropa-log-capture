@@ -195,6 +195,7 @@ _CLI_FLAGS = [
         "No prompts; use safe defaults for all choices. "
         "Implies --yes --no-logo --auto-install --on-test-fail stop.",
     ),
+    ("--allow-l10n-gaps", "Allow publishing with l10n translation gaps (skips the l10n gap abort)."),
 ]
 
 

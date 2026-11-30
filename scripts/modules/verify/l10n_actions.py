@@ -36,13 +36,14 @@ from modules.verify.l10n_translator import (
 )
 
 
-def _reset_garbled_acronyms() -> int:
+def _reset_garbled_acronyms(*, dry_run: bool = False) -> int:
     """Reset locale translations for forced-identity keys to the English value.
 
     NLLB hallucinates sentence-length output from 2-3 character acronym inputs
     (e.g. "APP" → "APP APP Das ist ein App."). This scans every locale bundle
     for keys where ``is_forced_identity`` is True but the stored value differs
     from the English key, resets the value to identity, and stamps provenance.
+    When ``dry_run`` is True, counts but writes nothing.
     """
     locales = get_translation_locales()
     total = 0
@@ -64,11 +65,12 @@ def _reset_garbled_acronyms() -> int:
             changed = True
         if not changed:
             continue
-        bundle_path.write_text(
-            json.dumps(bundle, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        save_provenance(locale, prov_updates)
+        if not dry_run:
+            bundle_path.write_text(
+                json.dumps(bundle, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            save_provenance(locale, prov_updates)
         keys_str = ", ".join(sorted(prov_updates))
         print(f"  {cyan(locale)}: reset {yellow(str(len(prov_updates)))} garbled — {keys_str}")
         total += len(prov_updates)
@@ -77,15 +79,18 @@ def _reset_garbled_acronyms() -> int:
     return total
 
 
-def run_sync() -> None:
-    """Sync the English bundle to match the TS source strings."""
+def run_sync(*, dry_run: bool = False) -> None:
+    """Sync the English bundle to match the TS source strings.
+
+    When ``dry_run`` is True, reports what would change but writes nothing.
+    """
     header("Syncing English bundle")
-    added, kept, removed = sync_english_bundle()
+    added, kept, removed = sync_english_bundle(dry_run=dry_run)
     print(f"\n  Kept:    {kept}")
     print(f"  Added:   {green(str(added))}")
     print(f"  Removed: {yellow(str(removed))} orphan(s)")
     print(f"  Total:   {cyan(str(kept + added))} keys")
-    _reset_garbled_acronyms()
+    _reset_garbled_acronyms(dry_run=dry_run)
 
 
 def _reset_mangled_brands(locales: list[str], canonical: set[str]) -> None:
@@ -210,11 +215,12 @@ def _translate_one_locale(
 def run_translate(
     locales: list[str], *, dry_run: bool = False,
     prompt_preview: bool = False, scope: str = "gaps",
-) -> None:
+) -> bool:
     """Translate the given locales under ``scope`` (gaps / low_quality), live.
 
     ``scope="gaps"`` fills untranslated strings; ``scope="low_quality"`` re-does
     existing low-quality / untracked translations with Qwen (the upgrade pass).
+    Returns True on a clean run, False when any errors or an abort occurred.
     """
     canonical = get_canonical_keys()
     # Brand-reset is a gap-fill concern (resets mangled brands to English so they
@@ -279,6 +285,9 @@ def run_translate(
         if fillable:
             print(f"  {green('Failures to translate')}: {cyan(str(fillable))}")
             print(dim("  Fill every sentence, then: python scripts/translate_l10n.py --import <file>"))
+
+    # Signal failure when any errors occurred so the CLI can exit non-zero
+    return total_errors == 0
 
 
 def write_report_and_offer_export(audit: AuditResult) -> None:

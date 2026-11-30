@@ -34,7 +34,19 @@ import urllib.request
 # ---------------------------------------------------------------------------
 # Ollama endpoint
 # ---------------------------------------------------------------------------
-_OLLAMA_BASE = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+def _normalize_ollama_host(raw: str) -> str:
+    """Add http:// when OLLAMA_HOST has no scheme, map 0.0.0.0 to 127.0.0.1."""
+    url = raw.strip().rstrip("/")
+    if url and "://" not in url:
+        url = "http://" + url
+    # 0.0.0.0 means "all interfaces" but is not routable as a client target
+    url = url.replace("://0.0.0.0", "://127.0.0.1")
+    return url
+
+
+_OLLAMA_BASE = _normalize_ollama_host(
+    os.environ.get("OLLAMA_HOST", "http://localhost:11434")
+)
 
 # ---------------------------------------------------------------------------
 # Model ladder — GPU-aware selection (best → smallest)
@@ -177,13 +189,19 @@ def qwen_available() -> bool:
     return _endpoint_up() and _has_model()
 
 
-def _ensure_ready() -> tuple[bool, str]:
-    """Self-provision Ollama + Qwen model. Returns (ready, detail)."""
+def _ensure_ready(*, auto_provision: bool = False) -> tuple[bool, str]:
+    """Check Ollama + Qwen readiness; optionally auto-provision.
+
+    With ``auto_provision=False`` (default) the function reports what's missing
+    and the command the operator should run, without starting the daemon or
+    pulling the model itself. Pass ``auto_provision=True`` only behind an
+    explicit user flag (e.g. ``--auto-provision``).
+    """
     ollama = shutil.which("ollama")
     if not ollama:
         return False, (
             "Ollama is not installed — install from https://ollama.com/download, "
-            "then re-run (the model pull is automatic)"
+            "then re-run"
         )
 
     sys.stderr.write(
@@ -191,6 +209,11 @@ def _ensure_ready() -> tuple[bool, str]:
     )
 
     if not _endpoint_up():
+        if not auto_provision:
+            return False, (
+                "Ollama daemon is not running. Start it with:\n"
+                f"  {ollama} serve"
+            )
         sys.stderr.write("[Ollama/Qwen] daemon not running — starting...\n")
         env = {**os.environ, "OLLAMA_NUM_PARALLEL": "1"}
         # Detach so the daemon outlives this script
@@ -217,6 +240,12 @@ def _ensure_ready() -> tuple[bool, str]:
             return False, "Ollama daemon did not come up within 30 s"
 
     if not _has_model():
+        if not auto_provision:
+            return False, (
+                f"Model {QWEN_MODEL_TAG} is not pulled "
+                f"({QWEN_MODEL_PULL_SIZE}). Pull it with:\n"
+                f"  {ollama} pull {QWEN_MODEL_TAG}"
+            )
         sys.stderr.write(
             f"[Ollama/Qwen] model {QWEN_MODEL_TAG} not found "
             f"— pulling ({QWEN_MODEL_PULL_SIZE}, one-time)...\n"

@@ -43,3 +43,6 @@ test/**
 # Translation provenance is build/audit metadata; the l10n runtime loads only
 # l10n/bundle.l10n.<locale>.json, never these.
 l10n/provenance/**
+
+# Atomic-write temp files left by interrupted bundle writes (bug 146).
+l10n/**/*.tmp

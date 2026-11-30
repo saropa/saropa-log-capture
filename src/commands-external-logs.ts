@@ -4,6 +4,7 @@
  */
 
 import * as vscode from 'vscode';
+import { t } from './l10n';
 import type { CommandDeps } from './commands-deps';
 import { findSidecarUris } from './modules/context/context-loader';
 
@@ -23,18 +24,16 @@ export function externalLogsCommands(deps: CommandDeps): vscode.Disposable[] {
             const raw = cfg.get(EXTERNAL_LOGS_PATHS_KEY);
             const current = Array.isArray(raw) ? (raw as string[]) : [];
             if (current.includes(path.trim())) {
-                void vscode.window.showInformationMessage('That path is already in the list.');
+                void vscode.window.showInformationMessage(t('msg.pathAlreadyInList'));
                 return;
             }
             await cfg.update(EXTERNAL_LOGS_PATHS_KEY, [...current, path.trim()], vscode.ConfigurationTarget.Workspace);
-            void vscode.window.showInformationMessage(
-                'Added external log path. Enable Application / file logs in Configure integrations so it is tailed during debug sessions.',
-            );
+            void vscode.window.showInformationMessage(t('msg.externalLogPathAdded'));
         }),
         vscode.commands.registerCommand('saropaCapture.openExternalLogsForSession', async () => {
             const logUri = viewerProvider.getCurrentFileUri();
             if (!logUri) {
-                void vscode.window.showWarningMessage('No log file is currently open in the viewer.');
+                void vscode.window.showWarningMessage(t('msg.noLogFileOpen'));
                 return;
             }
             const sidecars = await findSidecarUris(logUri);
@@ -42,7 +41,7 @@ export function externalLogsCommands(deps: CommandDeps): vscode.Disposable[] {
                 (u) => u.fsPath.endsWith('.log') && !u.fsPath.endsWith('.terminal.log'),
             );
             if (externalSidecars.length === 0) {
-                void vscode.window.showInformationMessage('This session has no external log sidecars.');
+                void vscode.window.showInformationMessage(t('msg.noExternalSidecars'));
                 return;
             }
             await vscode.window.withProgress(

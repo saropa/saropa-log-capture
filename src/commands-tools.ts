@@ -41,7 +41,7 @@ export function toolCommands(deps: CommandDeps): vscode.Disposable[] {
             const indexer = getGlobalProjectIndexer();
             if (!indexer) {
                 logExtensionWarn('rebuildProjectIndex', 'Project index not available (no workspace folder)');
-                vscode.window.showWarningMessage('Project index is not available (no workspace folder).');
+                vscode.window.showWarningMessage(t('msg.projectIndexNotAvailable'));
                 return;
             }
             await vscode.window.withProgress(
@@ -51,25 +51,25 @@ export function toolCommands(deps: CommandDeps): vscode.Disposable[] {
                     await indexer.build(getActiveLogUri);
                 },
             );
-            vscode.window.showInformationMessage('Project index rebuilt.');
+            vscode.window.showInformationMessage(t('msg.projectIndexRebuilt'));
         }),
         vscode.commands.registerCommand('saropaCapture.rebuildSearchIndex', async () => {
             const index = getGlobalSearchIndex();
             if (!index) {
                 logExtensionWarn('rebuildSearchIndex', 'Search index not available (no workspace folder)');
-                vscode.window.showWarningMessage('Search index is not available (no workspace folder).');
+                vscode.window.showWarningMessage(t('msg.searchIndexNotAvailable'));
                 return;
             }
             const count = await vscode.window.withProgress(
                 { location: vscode.ProgressLocation.Notification, title: 'Rebuilding search index', cancellable: false },
                 () => index.rebuild(),
             );
-            vscode.window.showInformationMessage(`Search index rebuilt (${count} log files).`);
+            vscode.window.showInformationMessage(t('msg.searchIndexRebuilt', String(count)));
         }),
         vscode.commands.registerCommand('saropaCapture.debugProjectIndexRanking', async () => {
             const indexer = getGlobalProjectIndexer();
             if (!indexer) {
-                vscode.window.showWarningMessage('Project index is not available (no workspace folder).');
+                vscode.window.showWarningMessage(t('msg.projectIndexNotAvailable'));
                 return;
             }
             const raw = await vscode.window.showInputBox({
@@ -80,13 +80,13 @@ export function toolCommands(deps: CommandDeps): vscode.Disposable[] {
             if (!raw) { return; }
             const tokens = raw.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
             if (tokens.length === 0) {
-                vscode.window.showInformationMessage('No tokens provided.');
+                vscode.window.showInformationMessage(t('msg.noTokensProvided'));
                 return;
             }
             await indexer.getOrRebuild(60_000);
             const ranked = indexer.queryDocEntriesByTokensWithDebug(tokens).slice(0, 20);
             if (ranked.length === 0) {
-                vscode.window.showInformationMessage(`No project-index docs matched: ${tokens.join(', ')}`);
+                vscode.window.showInformationMessage(t('msg.noProjectIndexMatches', tokens.join(', ')));
                 return;
             }
             const items = ranked.map((r) => ({
@@ -123,7 +123,7 @@ export function toolCommands(deps: CommandDeps): vscode.Disposable[] {
                     ...lines,
                 ].join('\n');
                 await vscode.env.clipboard.writeText(payload);
-                vscode.window.showInformationMessage('Copied project index score breakdown to clipboard.');
+                vscode.window.showInformationMessage(t('msg.copiedScoreBreakdown'));
                 return;
             }
             if (action.value === 'copyJson') {
@@ -141,7 +141,7 @@ export function toolCommands(deps: CommandDeps): vscode.Disposable[] {
                     })),
                 }, null, 2);
                 await vscode.env.clipboard.writeText(payload);
-                vscode.window.showInformationMessage('Copied top 100 project index results as JSON.');
+                vscode.window.showInformationMessage(t('msg.copiedTopResults'));
                 return;
             }
             await vscode.window.showTextDocument(vscode.Uri.parse(picked.doc.uri), { preview: true });

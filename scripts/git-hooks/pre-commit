@@ -1,13 +1,23 @@
 #!/bin/sh
-# Catch @types/vscode vs engines.vscode mismatches before they reach CI.
-# Only runs the check when package.json is in the staged diff — skips
-# unrelated commits for zero overhead.
+# Pre-commit gate: catch manifest and l10n mismatches before they reach CI.
+# Only runs checks when their trigger files are staged — zero overhead otherwise.
 #
 # Install (one-time, per clone): npm run install:hooks
 #   — or manually: git config core.hooksPath scripts/git-hooks
 
-# Only check when package.json is staged (dep version changes)
-if git diff --cached --name-only | grep -q '^package\.json$'; then
-	node scripts/modules/verify/verify-engine-types-match.mjs
-	exit $?
+STAGED=$(git diff --cached --name-only)
+
+# Engine/types mismatch: only when package.json changed
+if echo "$STAGED" | grep -q '^package\.json$'; then
+	node scripts/modules/verify/verify-engine-types-match.mjs || exit $?
+fi
+
+# NLS key parity: when manifest or NLS locale files are staged
+if echo "$STAGED" | grep -qE '^package\.(json|nls)'; then
+	node scripts/modules/verify/verify-nls.js || exit $?
+fi
+
+# l10n key coverage: when source strings or l10n bundles are staged
+if echo "$STAGED" | grep -qE '^(src/l10n/strings-|l10n/bundle\.l10n\.)'; then
+	node scripts/modules/verify/verify-l10n-keys.mjs || exit $?
 fi

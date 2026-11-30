@@ -81,7 +81,7 @@ async function handleMessage(msg: Record<string, unknown>): Promise<void> {
     } else if (msg.type === 'explainLintRule') {
         const violation = msg.violation;
         if (!violation || typeof violation !== 'object') {
-            vscode.window.showWarningMessage('Invalid Saropa Lints violation payload for explanation.');
+            vscode.window.showWarningMessage(t('msg.invalidLintViolationPayload'));
             return;
         }
         void vscode.commands.executeCommand(

@@ -281,8 +281,51 @@ export const stringsB: Record<string, string> = {
     'msg.noSearchHistory': 'No search history yet.',
     'msg.sourceFileMissing': 'Source file not found.',
 
-    // Rating prompt — shown once after enough activations (rate-notice.ts). "Saropa Capture"
+    // Rating prompt — shown once per install (rate-notice.ts). "Saropa Capture"
     // is the current brand name and stays literal; the MT pipeline shields it.
-    'rate.prompt': 'Enjoying Saropa Capture? A quick rating on the Marketplace helps others find it.',
-    'rate.action.rate': 'Rate',
+    // VS Code toasts render plain text (no markdown), so the message contains no inline links.
+    // The rate buttons cover the primary action; the issues URL is in the "Report an issue" button.
+    'rate.prompt': 'Finding Saropa Capture helpful? A quick rating or review helps other developers find it, and it really motivates the people building it. Every one counts!',
+    'rate.action.rateMarketplace': 'Rate on Marketplace',
+    'rate.action.rateOpenVsx': 'Rate on Open VSX',
+
+    // bug_141: host notifications that were hard-coded English — now keyed for l10n.
+    // Build/CI token commands (commands-export-helpers.ts)
+    'msg.emptyValueNotStored': 'Empty value not stored.',
+    'msg.ciTokenStored': 'Build/CI: {0} token stored.',
+    'msg.ciTokenCleared': 'Build/CI: {0} token cleared.',
+    // External logs commands (commands-external-logs.ts)
+    'msg.pathAlreadyInList': 'That path is already in the list.',
+    'msg.noLogFileOpen': 'No log file is currently open in the viewer.',
+    'msg.noExternalSidecars': 'This session has no external log sidecars.',
+    'msg.externalLogPathAdded': 'Added external log path. Enable Application / file logs in Configure integrations so it is tailed during debug sessions.',
+    // Session group commands (commands-session-groups.ts)
+    'msg.selectAtLeastOneToGroup': 'Select at least one log file to group.',
+    'msg.removedGroupMembership': 'Removed group membership from the selected log.',
+    'msg.groupedLogs': 'Grouped {0} into a single Session.',
+    'msg.couldNotGroup': 'Could not group selected sessions: {0}',
+    'msg.selectGroupedToUngroup': 'Select a grouped log file to ungroup.',
+    'msg.notPartOfGroup': 'Selected log is not part of a group.',
+    'msg.ungroupedLogs': 'Ungrouped {0} from {1}.',
+    'msg.couldNotUngroup': 'Could not ungroup: {0}',
+    'msg.selectToOpenMerged': 'Select one or more log files to open as a merged group.',
+    'msg.couldNotOpenGroup': 'Could not open session group: {0}',
+    'msg.selectGroupedToPin': 'Select a grouped log file to pin its group to a collection.',
+    'msg.noGroupsSelected': 'None of the selected logs are part of a group. Use "Add to Collection" for standalone files.',
+    'msg.couldNotAddGroupToCollection': 'Could not add group to collection: {0}',
+    // Tool commands (commands-tools.ts)
+    'msg.projectIndexNotAvailable': 'Project index is not available (no workspace folder).',
+    'msg.projectIndexRebuilt': 'Project index rebuilt.',
+    'msg.searchIndexNotAvailable': 'Search index is not available (no workspace folder).',
+    'msg.searchIndexRebuilt': 'Search index rebuilt ({0} log files).',
+    'msg.noTokensProvided': 'No tokens provided.',
+    'msg.noProjectIndexMatches': 'No project-index docs matched: {0}',
+    'msg.copiedScoreBreakdown': 'Copied project index score breakdown to clipboard.',
+    'msg.copiedTopResults': 'Copied top 100 project index results as JSON.',
+    // Bug report panel (bug-report-panel.ts)
+    'msg.invalidLintViolationPayload': 'Invalid Saropa Lints violation payload for explanation.',
+    // Session comparison (session-comparison.ts)
+    'msg.sqlFingerprintNotFound': 'Could not find that SQL fingerprint in this log file.',
+    // Recurring signal handlers (recurring-handlers.ts)
+    'msg.failedToAddExclusion': 'Failed to add exclusion: {0}',
 };

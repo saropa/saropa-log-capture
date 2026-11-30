@@ -37,8 +37,29 @@ Saropa Capture now understands problem reports from Saropa Translate, the newest
 
 ### Changed
 
+- All host notifications (error, warning, info messages) now go through the localization pipeline instead of being hard-coded English
+- Localization guide updated to describe the current Qwen/Ollama translation pipeline (was still describing the removed NLLB/Google pipeline)
 - Added saropa.com backlinks to every release entry in CHANGELOG and archive, plus a "Full Release History" header link, to signal the canonical source for search engines
 - Added `"homepage"` to package.json pointing to saropa.com/developers/
+
+### Fixed
+
+- Translation `--dry-run` and `--prompt-preview` no longer rewrite bundle files
+- Translation failures now exit non-zero instead of silently succeeding
+- String extractor no longer truncates concatenated values to just the first literal
+- Qwen model stamps (`qwen*_local`) now correctly count as high-quality translations
+- Translation engine no longer auto-starts Ollama or pulls models without being asked
+- Do-not-translate brand list now includes Drift, VS Code, Flutter, Dart, Marketplace, Logcat, and Ollama
+- `OLLAMA_HOST` values without a URL scheme no longer cause connection failures
+- Provenance files no longer accumulate orphan records for deleted keys
+- Interrupted translation writes no longer leave unignored `.tmp` files in the `l10n/` tree
+
+### Internal
+
+- New `verify:locale-set` gate ensures the expected 10 locale files are present (missing or unexpected files fail the build)
+- New `verify:nls-token-parity` gate checks that code spans and brand names survive in translated manifest values
+- Localization verify scripts now run during `vscode:prepublish` and in the pre-commit hook
+- Publish orchestrator now blocks on locale gaps by default (use `--allow-l10n-gaps` to override)
 
 ---
 ## [9.9.0]
