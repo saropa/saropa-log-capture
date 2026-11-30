@@ -3390,6 +3390,7 @@
     "trace"
   ],
   "license": "MIT",
+  "homepage": "https://saropa.com/developers/",
   "main": "./dist/extension.js",
   "l10n": "./l10n",
   "name": "saropa-log-capture",
@@ -3448,5 +3449,5 @@
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json"
   },
-  "version": "9.9.0"
+  "version": "9.10.0"
 }

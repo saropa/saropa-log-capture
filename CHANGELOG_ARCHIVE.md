@@ -6,7 +6,7 @@ This archive is for older versions of Saropa Log Capture. For current changes se
 
 ## [9.3.3]
 
-Automatic screenshots now capture your Flutter app the exact moment an error strikes, and signal reports received a massive visual upgrade with new arc gauges, badges, and cleaner layouts. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.3/CHANGELOG.md)
+Automatic screenshots now capture your Flutter app the exact moment an error strikes, and signal reports received a massive visual upgrade with new arc gauges, badges, and cleaner layouts. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-3-3)
 
 ### Added
 
@@ -54,7 +54,7 @@ Automatic screenshots now capture your Flutter app the exact moment an error str
 
 ## [9.3.2]
 
-Android platform spam that used to flood log files (200k+ junk lines per session) is now suppressed at capture time, and you can add your own spam patterns in settings. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.2/CHANGELOG.md)
+Android platform spam that used to flood log files (200k+ junk lines per session) is now suppressed at capture time, and you can add your own spam patterns in settings. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-3-2)
 
 ### Added
 
@@ -68,7 +68,7 @@ Android platform spam that used to flood log files (200k+ junk lines per session
 
 ## [9.3.1]
 
-Severity count pills now read the same everywhere: each pill shows its level letter and count together (E, W, I, …), and the sidebar Logs list gains those letters too, so a glance tells you the level without decoding colors. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.1/CHANGELOG.md)
+Severity count pills now read the same everywhere: each pill shows its level letter and count together (E, W, I, …), and the sidebar Logs list gains those letters too, so a glance tells you the level without decoding colors. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-3-1)
 
 ### Changed
 
@@ -82,7 +82,7 @@ Severity count pills now read the same everywhere: each pill shows its level let
 
 ## [9.3.0]
 
-Tag column polish: the `lowmemorykiller` device tag now reads as "Low Memory Killer", and the tag-cell tooltip separates multiple tags with commas so a line's extra tags don't run together as one phrase. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.0/CHANGELOG.md)
+Tag column polish: the `lowmemorykiller` device tag now reads as "Low Memory Killer", and the tag-cell tooltip separates multiple tags with commas so a line's extra tags don't run together as one phrase. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-3-0)
 
 ### Fixed
 
@@ -127,7 +127,7 @@ Tag column polish: the `lowmemorykiller` device tag now reads as "Low Memory Kil
 
 ## [9.2.3]
 
-The Trouble Mode chart now starts exactly where the app started — the same green line the feed shows — instead of a few minutes early on the device's pre-launch noise. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.3/CHANGELOG.md)
+The Trouble Mode chart now starts exactly where the app started — the same green line the feed shows — instead of a few minutes early on the device's pre-launch noise. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-2-3)
 
 ### Fixed
 
@@ -137,7 +137,7 @@ The Trouble Mode chart now starts exactly where the app started — the same gre
 
 ## [9.2.2]
 
-A new green "App started" divider cleanly separates pre-app noise in your log feed, while the Trouble Mode chart aligns to match it, gains fully clickable bars, and cleans up its axes. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.2/CHANGELOG.md)
+A new green "App started" divider cleanly separates pre-app noise in your log feed, while the Trouble Mode chart aligns to match it, gains fully clickable bars, and cleans up its axes. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-2-2)
 
 ### Added
 
@@ -153,7 +153,7 @@ A new green "App started" divider cleanly separates pre-app noise in your log fe
 
 ## [9.2.1]
 
-Trouble Mode gets a local Signals band and a resizable panel, a new filter lets you hide noisy pre-app startup lines, and the severity chart finally updates correctly when you toggle levels. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.1/CHANGELOG.md)
+Trouble Mode gets a local Signals band and a resizable panel, a new filter lets you hide noisy pre-app startup lines, and the severity chart finally updates correctly when you toggle levels. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-2-1)
 
 ### Added
 
@@ -180,7 +180,7 @@ Trouble Mode gets a local Signals band and a resizable panel, a new filter lets 
 
 ## [9.2.0]
 
-Trouble Mode's reports now open **beside** the log instead of covering it, the loading view shows the issue instead of the word "Loading", and the severity chart finally has a legend and a time axis. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.0/CHANGELOG.md)
+Trouble Mode's reports now open **beside** the log instead of covering it, the loading view shows the issue instead of the word "Loading", and the severity chart finally has a legend and a time axis. [log](https://github.com/saropa/saropa-log-capture/blob/v9.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-2-0)
 
 ### Added
 
@@ -238,7 +238,7 @@ Trouble Mode's reports now open **beside** the log instead of covering it, the l
 
 ## [9.1.2]
 
-Trouble Mode grew up — a live severity chart, a band of your top Crashlytics issues, and a detail pane for any row you click — plus a one-click Markdown report for any issue and richer `[flowmap]` tagging for actions, exits, and errors. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.2/CHANGELOG.md)
+Trouble Mode grew up — a live severity chart, a band of your top Crashlytics issues, and a detail pane for any row you click — plus a one-click Markdown report for any issue and richer `[flowmap]` tagging for actions, exits, and errors. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-1-2)
 
 ### Added
 
@@ -273,7 +273,7 @@ Trouble Mode grew up — a live severity chart, a band of your top Crashlytics i
 
 ## [9.1.1]
 
-Cut through the noise with the new Trouble Mode. This zero-context triage filter instantly strips away nominal lines so you only see errors, warnings, and performance issues. We've also made saving signal reports completely automatic—they now write straight to your reports folder the moment you open them. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.1/CHANGELOG.md)
+Cut through the noise with the new Trouble Mode. This zero-context triage filter instantly strips away nominal lines so you only see errors, warnings, and performance issues. We've also made saving signal reports completely automatic—they now write straight to your reports folder the moment you open them. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-1-1)
 
 ### Changed
 
@@ -297,7 +297,7 @@ Cut through the noise with the new Trouble Mode. This zero-context triage filter
 
 ## [9.1.0]
 
-The viewer now follows the newest run automatically. When a new log arrives, the viewer jumps to it the moment it appears — no more clicking Open on the newer-log banner. Prefer the old behavior? Turn off **Always Switch to Latest Log** and the viewer stays on the log you are reading, surfacing the banner instead. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.0/CHANGELOG.md)
+The viewer now follows the newest run automatically. When a new log arrives, the viewer jumps to it the moment it appears — no more clicking Open on the newer-log banner. Prefer the old behavior? Turn off **Always Switch to Latest Log** and the viewer stays on the log you are reading, surfacing the banner instead. [log](https://github.com/saropa/saropa-log-capture/blob/v9.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-1-0)
 
 ### Added
 
@@ -318,7 +318,7 @@ The viewer now follows the newest run automatically. When a new log arrives, the
 
 ## [9.0.11]
 
-The live viewer no longer crashes the debugger during very high-volume sessions. Under a sustained firehose (full logcat plus per-query database logs), the viewer's pending-line queue could grow without limit until the editor's extension host ran out of memory and aborted — dropping the debug session every few minutes. The queue is now capped and drains faster under load. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.11/CHANGELOG.md)
+The live viewer no longer crashes the debugger during very high-volume sessions. Under a sustained firehose (full logcat plus per-query database logs), the viewer's pending-line queue could grow without limit until the editor's extension host ran out of memory and aborted — dropping the debug session every few minutes. The queue is now capped and drains faster under load. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.11/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-11)
 
 ### Fixed
 
@@ -329,7 +329,7 @@ The live viewer no longer crashes the debugger during very high-volume sessions.
 
 ## [9.0.10]
 
-Search now always shows what it finds. If a match is tucked inside a collapsed group or hidden by a filter, the viewer reveals it instead of scrolling to an empty spot — and tells you which filter was hiding it, with a one-click way to turn that filter off. The match counter also reports how many results are hidden. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.10/CHANGELOG.md)
+Search now always shows what it finds. If a match is tucked inside a collapsed group or hidden by a filter, the viewer reveals it instead of scrolling to an empty spot — and tells you which filter was hiding it, with a one-click way to turn that filter off. The match counter also reports how many results are hidden. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.10/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-10)
 
 ### Fixed
 
@@ -351,7 +351,7 @@ Search now always shows what it finds. If a match is tucked inside a collapsed g
 
 ## [9.0.9]
 
-Level badges now match what you see: the count on a severity dot equals the rows that appear when you focus it. Earlier, device noise (Android `E/` logcat) inflated the Error count, so the badge could say 32 while focusing Error showed none. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.9/CHANGELOG.md)
+Level badges now match what you see: the count on a severity dot equals the rows that appear when you focus it. Earlier, device noise (Android `E/` logcat) inflated the Error count, so the badge could say 32 while focusing Error showed none. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.9/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-9)
 
 ### Fixed
 
@@ -359,7 +359,7 @@ Level badges now match what you see: the count on a severity dot equals the rows
 
 ## [9.0.8]
 
-Database (and other) lines no longer vanish when you isolate a severity: Drift query logs stay visible under the Database filter, and double-clicking a level dot to focus it now opens the Log Sources tiers so you actually see those lines. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.8/CHANGELOG.md)
+Database (and other) lines no longer vanish when you isolate a severity: Drift query logs stay visible under the Database filter, and double-clicking a level dot to focus it now opens the Log Sources tiers so you actually see those lines. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.8/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-8)
 
 ### Fixed
 
@@ -372,7 +372,7 @@ Database (and other) lines no longer vanish when you isolate a severity: Drift q
 
 ## [9.0.7]
 
-Group related logs into named Investigations with notes, so a multi-session bug reads as one case — and bug reports now point at where the failing operation actually began instead of just dumping a fixed window. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.7/CHANGELOG.md)
+Group related logs into named Investigations with notes, so a multi-session bug reads as one case — and bug reports now point at where the failing operation actually began instead of just dumping a fixed window. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.7/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-7)
 
 ### Added
 
@@ -391,7 +391,7 @@ Group related logs into named Investigations with notes, so a multi-session bug 
 
 ## [9.0.6]
 
-The toolbar's "Log N of M" stepper is replaced by a tidier banner showing a log's lifespan and newer-log alerts, plus fixes so the Integrations panel opens reliably, resizing a panel no longer closes it, and grouped sessions collapse without flickering. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.6/CHANGELOG.md)
+The toolbar's "Log N of M" stepper is replaced by a tidier banner showing a log's lifespan and newer-log alerts, plus fixes so the Integrations panel opens reliably, resizing a panel no longer closes it, and grouped sessions collapse without flickering. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.6/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-6)
 
 ### Changed
 
@@ -406,7 +406,7 @@ The toolbar's "Log N of M" stepper is replaced by a tidier banner showing a log'
 
 ## [9.0.5]
 
-Stack-trace file paths are now easier to click without getting in your way: app-frame lines show they're clickable, selecting text no longer jumps you to a file, and a single click clears a selection. The "new logs" banner now appears in the log viewer (not just the Logs panel) and its Open button clears the alert. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.5/CHANGELOG.md)
+Stack-trace file paths are now easier to click without getting in your way: app-frame lines show they're clickable, selecting text no longer jumps you to a file, and a single click clears a selection. The "new logs" banner now appears in the log viewer (not just the Logs panel) and its Open button clears the alert. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.5/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-5)
 
 ### Fixed
 
@@ -418,7 +418,7 @@ Stack-trace file paths are now easier to click without getting in your way: app-
 
 ## [9.0.4]
 
-The log viewer is now fully translated into nine more languages, bringing Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese, and Russian, Simplified Chinese, and Traditional Chinese up to 100% completion. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.4/CHANGELOG.md)
+The log viewer is now fully translated into nine more languages, bringing Spanish, French, Italian, Japanese, Korean, Brazilian Portuguese, and Russian, Simplified Chinese, and Traditional Chinese up to 100% completion. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-4)
 
 ### Changed
 
@@ -442,7 +442,7 @@ The log viewer is now fully translated into nine more languages, bringing Spanis
 
 ## [9.0.3]
 
-More of Saropa Log Capture now speaks your language: the German translation of the log viewer is complete, and nine more languages cover roughly four-fifths of it. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.3/CHANGELOG.md)
+More of Saropa Log Capture now speaks your language: the German translation of the log viewer is complete, and nine more languages cover roughly four-fifths of it. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-3)
 
 ### Changed
 
@@ -456,7 +456,7 @@ More of Saropa Log Capture now speaks your language: the German translation of t
 
 ## [9.0.2]
 
-Saropa Log Capture now has an Integrations icon that badges the issues your companion tools found, suggests integrations to turn on based on the packages your project already uses, flags findings left over from an older commit, and can sort Crashlytics issues by the release date hidden in your Android version code. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.2/CHANGELOG.md)
+Saropa Log Capture now has an Integrations icon that badges the issues your companion tools found, suggests integrations to turn on based on the packages your project already uses, flags findings left over from an older commit, and can sort Crashlytics issues by the release date hidden in your Android version code. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-2)
 
 ### Added
 
@@ -488,7 +488,7 @@ Saropa Log Capture now has an Integrations icon that badges the issues your comp
 
 ## [9.0.1]
 
-Saropa Log Capture now keeps quiet about app-only extras like Crashlytics and Android device logs on projects that aren't apps — so your utility packages and libraries stop getting setup nudges they can't act on. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.1/CHANGELOG.md)
+Saropa Log Capture now keeps quiet about app-only extras like Crashlytics and Android device logs on projects that aren't apps — so your utility packages and libraries stop getting setup nudges they can't act on. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-1)
 
 ### Changed
 
@@ -504,7 +504,7 @@ Saropa Log Capture now keeps quiet about app-only extras like Crashlytics and An
 
 ## [9.0.0]
 
-Saropa Log Capture now spots patterns across your sessions at a glance — a workspace pulse and fix-rate show whether you're clearing errors faster than they pile up, cross-session search is faster, bug reports explain why something probably broke and who depends on the crashing file, and new integrations link traces, database queries, and the rest of the Saropa suite into your logs. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.0/CHANGELOG.md)
+Saropa Log Capture now spots patterns across your sessions at a glance — a workspace pulse and fix-rate show whether you're clearing errors faster than they pile up, cross-session search is faster, bug reports explain why something probably broke and who depends on the crashing file, and new integrations link traces, database queries, and the rest of the Saropa suite into your logs. [log](https://github.com/saropa/saropa-log-capture/blob/v9.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/9.x/#v9-0-0)
 
 ### Added
 
@@ -620,7 +620,7 @@ Saropa Log Capture now spots patterns across your sessions at a glance — a wor
 
 ## [8.1.1]
 
-The Crashlytics issue-list labels and alerts that shipped in 8.1.0 are now translated in every supported language instead of falling back to English. [log](https://github.com/saropa/saropa-log-capture/blob/v8.1.1/CHANGELOG.md)
+The Crashlytics issue-list labels and alerts that shipped in 8.1.0 are now translated in every supported language instead of falling back to English. [log](https://github.com/saropa/saropa-log-capture/blob/v8.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-1-1)
 
 ### Changed
 
@@ -630,7 +630,7 @@ The Crashlytics issue-list labels and alerts that shipped in 8.1.0 are now trans
 
 ## [8.1.0]
 
-The Crashlytics and Vitals panels get a big upgrade: crash-free users and sessions headline figures, trend sparklines on the cards and on every issue row, foreground/background device states, and a polished theme-aware look. You can archive issues you've triaged, get background alerts when a new or returned crash shows up, sort the list by events or affected users, and spot crashes tagged "Regressed" or "Repetitive" — plus the "Open in Firebase" arrow now deep-links straight to the exact issue. [log](https://github.com/saropa/saropa-log-capture/blob/v8.1.0/CHANGELOG.md)
+The Crashlytics and Vitals panels get a big upgrade: crash-free users and sessions headline figures, trend sparklines on the cards and on every issue row, foreground/background device states, and a polished theme-aware look. You can archive issues you've triaged, get background alerts when a new or returned crash shows up, sort the list by events or affected users, and spot crashes tagged "Regressed" or "Repetitive" — plus the "Open in Firebase" arrow now deep-links straight to the exact issue. [log](https://github.com/saropa/saropa-log-capture/blob/v8.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-1-0)
 
 ### Added
 
@@ -658,7 +658,7 @@ The Crashlytics and Vitals panels get a big upgrade: crash-free users and sessio
 
 ## [8.0.5]
 
-The Session Flow Map's diagram now centers, scrolls instead of cropping when you zoom in, opens in its own pop-out panel, and shows a full detail card when you double-click a node — plus return-to-caller navigation draws a distinct back arrow. Flutter exception blocks now fold to their title (collapsed by default) and the left accent rail on error blocks is gone, keeping the log columns aligned. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.5/CHANGELOG.md)
+The Session Flow Map's diagram now centers, scrolls instead of cropping when you zoom in, opens in its own pop-out panel, and shows a full detail card when you double-click a node — plus return-to-caller navigation draws a distinct back arrow. Flutter exception blocks now fold to their title (collapsed by default) and the left accent rail on error blocks is gone, keeping the log columns aligned. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.5/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-0-5)
 
 ### Added
 
@@ -685,7 +685,7 @@ The Session Flow Map's diagram now centers, scrolls instead of cropping when you
 
 ## [8.0.4]
 
-When "App Only" is off but a category isn't whitelisted, the output channel now tells you exactly which Debug Console lines were skipped and how to capture them. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.4/CHANGELOG.md)
+When "App Only" is off but a category isn't whitelisted, the output channel now tells you exactly which Debug Console lines were skipped and how to capture them. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-0-4)
 
 ### Added
 
@@ -710,7 +710,7 @@ When "App Only" is off but a category isn't whitelisted, the output channel now 
 
 ## [8.0.3]
 
-The viewer now refreshes itself when something outside the editor rewrites, truncates, or deletes the log you're watching, and you can diff your current log against the version captured at an earlier Git commit. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.3/CHANGELOG.md)
+The viewer now refreshes itself when something outside the editor rewrites, truncates, or deletes the log you're watching, and you can diff your current log against the version captured at an earlier Git commit. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-0-3)
 
 ### Added
 
@@ -733,7 +733,7 @@ The viewer now refreshes itself when something outside the editor rewrites, trun
 
 ## [8.0.2]
 
-The viewer interface now ships translations in 10 languages, plus internal translation-tooling polish and a security dependency bump. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.2/CHANGELOG.md)
+The viewer interface now ships translations in 10 languages, plus internal translation-tooling polish and a security dependency bump. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-0-2)
 
 ### Changed
 
@@ -788,7 +788,7 @@ The Flow Map can now show where you left the app for an external app or API, rig
 
 ## [8.0.0]
 
-The Logs panel got a big overhaul — pin logs to the top, see active filters as chips, find big logs with a size filter, and runs now nest under their project as a tree; you can open any log by path or URL (or just drag one in), every run shows by default with "Latest only" as an opt-in, the new Export Session Flow Map command turns a log into a screen-journey report with an activity chart, markdown reports render properly on open, and deep reports folders load much faster. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.0/CHANGELOG.md)
+The Logs panel got a big overhaul — pin logs to the top, see active filters as chips, find big logs with a size filter, and runs now nest under their project as a tree; you can open any log by path or URL (or just drag one in), every run shows by default with "Latest only" as an opt-in, the new Export Session Flow Map command turns a log into a screen-journey report with an activity chart, markdown reports render properly on open, and deep reports folders load much faster. [log](https://github.com/saropa/saropa-log-capture/blob/v8.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/8.x/#v8-0-0)
 
 ### Changed
 
@@ -838,7 +838,7 @@ The Logs panel got a big overhaul — pin logs to the top, see active filters as
 
 ## [7.18.0]
 
-SQL Query History now spans every log you've captured (not just the open one) and opens with a stats dashboard, live Drift Advisor database issues show up alongside it, every sidebar slide-out is resizable, the session list stops flashing two layouts while it loads, and the "Open Signals" notification button actually opens the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.18.0/CHANGELOG.md)
+SQL Query History now spans every log you've captured (not just the open one) and opens with a stats dashboard, live Drift Advisor database issues show up alongside it, every sidebar slide-out is resizable, the session list stops flashing two layouts while it loads, and the "Open Signals" notification button actually opens the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.18.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-18-0)
 
 ### Changed
 
@@ -878,7 +878,7 @@ The highlight sweep across grouped ASCII-art log blocks now plays just once when
 
 ## [7.17.4]
 
-Each signal in the Signals panel now has a Copy button that puts a paste-ready block on the clipboard, summary signals like "Drift Advisor issues" are clickable to open their detail, your Columns choices stick across reloads, info lines hidden after a stack trace can be revealed again, you can click anywhere on a stack frame to open its source, and right-click submenus stop running off the edge of the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.4/CHANGELOG.md)
+Each signal in the Signals panel now has a Copy button that puts a paste-ready block on the clipboard, summary signals like "Drift Advisor issues" are clickable to open their detail, your Columns choices stick across reloads, info lines hidden after a stack trace can be revealed again, you can click anywhere on a stack frame to open its source, and right-click submenus stop running off the edge of the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-17-4)
 
 ### Added
 
@@ -906,7 +906,7 @@ Each signal in the Signals panel now has a Copy button that puts a paste-ready b
 
 ## [7.17.3]
 
-Big log files no longer freeze VS Code or peg the CPU while the session list counts up its error and warning badges. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.3/CHANGELOG.md)
+Big log files no longer freeze VS Code or peg the CPU while the session list counts up its error and warning badges. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-17-3)
 
 ### Fixed
 
@@ -923,7 +923,7 @@ Big log files no longer freeze VS Code or peg the CPU while the session list cou
 
 ## [7.17.2]
 
-Tag a log line with a bracket like `[db]` or `[perf:cold start]` and it's routed to that severity level, three more database engines are recognized automatically, and Ctrl+C now copies the selected lines as structured JSON by default. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.2/CHANGELOG.md)
+Tag a log line with a bracket like `[db]` or `[perf:cold start]` and it's routed to that severity level, three more database engines are recognized automatically, and Ctrl+C now copies the selected lines as structured JSON by default. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-17-2)
 
 ### Added
 
@@ -940,7 +940,7 @@ Tag a log line with a bracket like `[db]` or `[perf:cold start]` and it's routed
 
 ## [7.17.1]
 
-The Logs panel now folds report captures (lint reports, audits) into a collapsible Reports row under each day and shows a banner when newer logs arrive, a dead Crashlytics endpoint no longer leaves the device/OS pane silently empty, and recycled viewer rows no longer ghost faint text from the line that used to sit there. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.1/CHANGELOG.md)
+The Logs panel now folds report captures (lint reports, audits) into a collapsible Reports row under each day and shows a banner when newer logs arrive, a dead Crashlytics endpoint no longer leaves the device/OS pane silently empty, and recycled viewer rows no longer ghost faint text from the line that used to sit there. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-17-1)
 
 ### Added
 
@@ -955,7 +955,7 @@ The Logs panel now folds report captures (lint reports, audits) into a collapsib
 
 ## [7.17.0]
 
-The footer-filename "Log file" modal now shows the filename, gives a toast when a copy succeeds, and adds Copy filename, Copy relative path, Open beside, Reveal in Explorer view, and Open folder in terminal. Captures with a SAROPA LOG CAPTURE header now show an (i) icon next to the filename — click it to open a structured view of every line in that header. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.0/CHANGELOG.md)
+The footer-filename "Log file" modal now shows the filename, gives a toast when a copy succeeds, and adds Copy filename, Copy relative path, Open beside, Reveal in Explorer view, and Open folder in terminal. Captures with a SAROPA LOG CAPTURE header now show an (i) icon next to the filename — click it to open a structured view of every line in that header. [log](https://github.com/saropa/saropa-log-capture/blob/v7.17.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-17-0)
 
 ### Added
 
@@ -980,7 +980,7 @@ The footer-filename "Log file" modal now shows the filename, gives a toast when 
 
 ## [7.16.2]
 
-The Logs panel kebab menu no longer pops open by itself the first time you open the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.16.2/CHANGELOG.md)
+The Logs panel kebab menu no longer pops open by itself the first time you open the panel. [log](https://github.com/saropa/saropa-log-capture/blob/v7.16.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-16-2)
 
 ### Fixed
 
@@ -990,7 +990,7 @@ The Logs panel kebab menu no longer pops open by itself the first time you open 
 
 ## [7.16.1]
 
-The Logs panel kebab menu now actually opens when you click it. [log](https://github.com/saropa/saropa-log-capture/blob/v7.16.1/CHANGELOG.md)
+The Logs panel kebab menu now actually opens when you click it. [log](https://github.com/saropa/saropa-log-capture/blob/v7.16.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-16-1)
 
 ### Fixed
 
@@ -1026,7 +1026,7 @@ Opening the Logs side panel now lands on the file currently shown in the viewer 
 
 ## [7.15.0]
 
-Log viewer rows no longer ghost their previous color when scrolling, AI activity rows (`[AI Bash]`, `[AI Edit]`, `[AI Read]`) line up in the same column as regular log lines with `+Nms` badges and slow-gap dividers, and the file paths in those AI rows are now clickable. [log](https://github.com/saropa/saropa-log-capture/blob/v7.15.0/CHANGELOG.md)
+Log viewer rows no longer ghost their previous color when scrolling, AI activity rows (`[AI Bash]`, `[AI Edit]`, `[AI Read]`) line up in the same column as regular log lines with `+Nms` badges and slow-gap dividers, and the file paths in those AI rows are now clickable. [log](https://github.com/saropa/saropa-log-capture/blob/v7.15.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-15-0)
 
 ### Fixed
 
@@ -1045,7 +1045,7 @@ Log viewer rows no longer ghost their previous color when scrolling, AI activity
 
 ## [7.14.1]
 
-The magnifier icon in the log viewer title bar now actually opens the search panel, and the search match count shows as a clearer `Showing 4 of 408` badge pill. [log](https://github.com/saropa/saropa-log-capture/blob/v7.14.1/CHANGELOG.md)
+The magnifier icon in the log viewer title bar now actually opens the search panel, and the search match count shows as a clearer `Showing 4 of 408` badge pill. [log](https://github.com/saropa/saropa-log-capture/blob/v7.14.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-14-1)
 
 ### Fixed
 
@@ -1059,7 +1059,7 @@ The magnifier icon in the log viewer title bar now actually opens the search pan
 
 ## [7.14.0]
 
-Crashlytics now reads crash data from the real public API (Google Play Developer Reporting) instead of a dead endpoint, finds gcloud even when it was never put on PATH, tells you exactly which step failed and how to fix it, and never silently shows "no crashes" when a call actually failed. [log](https://github.com/saropa/saropa-log-capture/blob/v7.14.0/CHANGELOG.md)
+Crashlytics now reads crash data from the real public API (Google Play Developer Reporting) instead of a dead endpoint, finds gcloud even when it was never put on PATH, tells you exactly which step failed and how to fix it, and never silently shows "no crashes" when a call actually failed. [log](https://github.com/saropa/saropa-log-capture/blob/v7.14.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-14-0)
 
 ### Added
 
@@ -1113,7 +1113,7 @@ Crashlytics now reads crash data from the real public API (Google Play Developer
 
 ## [7.13.2]
 
-Flutter stack traces with elided-frames summaries no longer fragment into multiple collapsible groups, and an error incident's left rail and severity spine run continuously through the whole stack trace instead of breaking at the banner. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.2/CHANGELOG.md)
+Flutter stack traces with elided-frames summaries no longer fragment into multiple collapsible groups, and an error incident's left rail and severity spine run continuously through the whole stack trace instead of breaking at the banner. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-13-2)
 
 ### Fixed
 
@@ -1122,7 +1122,7 @@ Flutter stack traces with elided-frames summaries no longer fragment into multip
 
 ## [7.13.1]
 
-The log viewer is now localizable into the 10 packaged locales, render-tree descendant dumps collapse into a single group, Dart app stack frames read symbol-first (so the method name lines up at the left instead of getting shoved across the screen by long paths), `dart:async` SDK frames fold into the stack trace they belong to, and every printed copy of a Flutter exception (not just the stderr one) now groups. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.1/CHANGELOG.md)
+The log viewer is now localizable into the 10 packaged locales, render-tree descendant dumps collapse into a single group, Dart app stack frames read symbol-first (so the method name lines up at the left instead of getting shoved across the screen by long paths), `dart:async` SDK frames fold into the stack trace they belong to, and every printed copy of a Flutter exception (not just the stderr one) now groups. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-13-1)
 
 ### Added
 
@@ -1146,7 +1146,7 @@ The log viewer is now localizable into the 10 packaged locales, render-tree desc
 
 ## [7.13.0]
 
-Info lines near an error no longer get tinted red, Dart `stack_trace` `Trace.toString()` output is recognized as frames (with click-to-open paths), Shift+arrow keys extend the row selection in the log viewer, and Ctrl+clicking a folder segment in a path link filters the log to lines containing that prefix. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.0/CHANGELOG.md)
+Info lines near an error no longer get tinted red, Dart `stack_trace` `Trace.toString()` output is recognized as frames (with click-to-open paths), Shift+arrow keys extend the row selection in the log viewer, and Ctrl+clicking a folder segment in a path link filters the log to lines containing that prefix. [log](https://github.com/saropa/saropa-log-capture/blob/v7.13.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-13-0)
 
 ### Fixed
 
@@ -1164,13 +1164,13 @@ Info lines near an error no longer get tinted red, Dart `stack_trace` `Trace.toS
 
 ## [7.12.1]
 
-Version bump for publication only — no user-facing changes. [log](https://github.com/saropa/saropa-log-capture/blob/v7.12.1/CHANGELOG.md)
+Version bump for publication only — no user-facing changes. [log](https://github.com/saropa/saropa-log-capture/blob/v7.12.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-12-1)
 
 ---
 
 ## [7.12.0]
 
-Right-click → **Columns** is now its own submenu where you can flip the per-line column chips on and off (including a new toggle for the source-tag chip like `flutter` or `HWUI`), the activity-bar badge stops piling up while the Logs view is already open, clicking a row in the Signals sidebar actually opens the right session and scrolls to the line, collapsed stack gaps now caption themselves so a hidden run of frames doesn't look like a mystery 8 px gap, and the scrollbar minimap finally shows the same colors as the gutter next to it. [log](https://github.com/saropa/saropa-log-capture/blob/v7.12.0/CHANGELOG.md)
+Right-click → **Columns** is now its own submenu where you can flip the per-line column chips on and off (including a new toggle for the source-tag chip like `flutter` or `HWUI`), the activity-bar badge stops piling up while the Logs view is already open, clicking a row in the Signals sidebar actually opens the right session and scrolls to the line, collapsed stack gaps now caption themselves so a hidden run of frames doesn't look like a mystery 8 px gap, and the scrollbar minimap finally shows the same colors as the gutter next to it. [log](https://github.com/saropa/saropa-log-capture/blob/v7.12.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-12-0)
 
 ### Added
 - **Collapse numeric variants — fold consecutive lines that differ only by digit runs** — source apps that already deduped a flood ("Repeated log #1", "Repeated log #2", …) defeat every downstream byte-equal dedup: `FloodGuard` (capture-side) and `applyCompressDedupModes` / `compressLinesMode` both treat `#1` and `#2` as distinct strings, so 29 "Repeated log #N (…)" lines render as 29 rows. A new viewer option `Collapse numeric variants (digit-only differences)` in the Options panel, **on by default**, runs the existing consecutive dedup pass with a digit-normalized key (`text.replace(/\d+/g, '<n>')`), so runs whose non-digit characters all match collapse into one survivor row with a `▼ duplicate` chevron and `×N` count badge. Reuses `compressDupHidden` / `compressDupCount` / `compressDupHiddenIndices` so the existing peek-chevron handler in [viewer-peek-chevron.ts](src/ui/viewer/viewer-peek-chevron.ts) expands the fold without modification. Suppressed automatically when either explicit compress mode is on — the user's strict opt-in wins. Lines like `"Loaded 42 items"` and `"Loaded 43 items"` will fold; that's the feature.
@@ -1198,7 +1198,7 @@ Right-click → **Columns** is now its own submenu where you can flip the per-li
 
 ## [7.11.2]
 
-Expanded Dart stack frames line up with their header instead of drifting a column to the right, the noisy `<asynchronous suspension>` markers shrink to a tiny broken-chain glyph (with the original phrase still searchable), the severity gutter shows a clear break where adjacent rows have different colors, and gutter line numbers now match the raw file line — not the in-memory position that drifted with every folded stack. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.2/CHANGELOG.md)
+Expanded Dart stack frames line up with their header instead of drifting a column to the right, the noisy `<asynchronous suspension>` markers shrink to a tiny broken-chain glyph (with the original phrase still searchable), the severity gutter shows a clear break where adjacent rows have different colors, and gutter line numbers now match the raw file line — not the in-memory position that drifted with every folded stack. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-11-2)
 
 ### Fixed
 - **Expanded stack frames now line up with the header** — Dart's `StackTrace.toString()` prefixes every continuation frame with six spaces (`      #2  Caller …`), which combined with the viewer's own `.stack-frames .line` padding shifted `#2`, `#3`, … further right than `#1` on the header line. Expanded traces read as if the frames had jumped a column. `tryIngestStackLine` now strips leading whitespace from the frame `html` so the viewer's CSS owns the indent. The regex preserves any leading ANSI dim `<span>` wrapper so framework frames stay dimmed.
@@ -1216,7 +1216,7 @@ Expanded Dart stack frames line up with their header instead of drifting a colum
 
 ## [7.11.1]
 
-Stack traces, severity gutters, and the session panel all line up where they should now — long logcat tags get trimmed instead of overlapping the message, the session panel shows your most recent files first and stays open after you pick one, error pills moved into their own gutter column so they stop pushing the log text sideways, and loaded log files with leading timestamps (ISO, syslog, epoch, and more) are recognized and stripped from the message. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.1/CHANGELOG.md)
+Stack traces, severity gutters, and the session panel all line up where they should now — long logcat tags get trimmed instead of overlapping the message, the session panel shows your most recent files first and stays open after you pick one, error pills moved into their own gutter column so they stop pushing the log text sideways, and loaded log files with leading timestamps (ISO, syslog, epoch, and more) are recognized and stripped from the message. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-11-1)
 
 ### Fixed
 - **Stack-trace headers now align with the message column** — a `_StringStackTrace (#1 …)` header carries no decoration prefix, so it sat at the bare `.stack-header` indent (16px) while every decorated log line starts at the much larger `--deco-prefix-width-em` column. The header jutted far out to the left of the message text and read as corrupted, especially where it wrapped. Stack headers now reserve the same left padding as decorated lines (the `line-deco-spacer-only` affordance already used by repeat chips, gated on decorations being on), so the header's chevron and text land in the content column with its frames.
@@ -1243,7 +1243,7 @@ Stack traces, severity gutters, and the session panel all line up where they sho
 
 ## [7.11.0]
 
-Signals get a lot smarter — the panel now learns from the levels you switch off, flags brand-new crash types and resolved ones across recent sessions, lets you mute a signal with a reason, and gains three new detectors (severity escalation, silence-then-burst, and frame-budget clusters). The Signals panel adds a time-window filter, inline evidence previews under each row, and a pulse highlight when you jump to a line. Two new one-click bug-report formats land too: GitHub Issue Markdown and a compact handoff bundle for chat. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.0/CHANGELOG.md)
+Signals get a lot smarter — the panel now learns from the levels you switch off, flags brand-new crash types and resolved ones across recent sessions, lets you mute a signal with a reason, and gains three new detectors (severity escalation, silence-then-burst, and frame-budget clusters). The Signals panel adds a time-window filter, inline evidence previews under each row, and a pulse highlight when you jump to a line. Two new one-click bug-report formats land too: GitHub Issue Markdown and a compact handoff bundle for chat. [log](https://github.com/saropa/saropa-log-capture/blob/v7.11.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-11-0)
 
 ### Added
 - **Noise-learning Phase 4 — filter-out emission + Insights panel suggestions section** — Two coordinated additions plan 053 promised:
@@ -1270,7 +1270,7 @@ Signals get a lot smarter — the panel now learns from the levels you switch of
 
 ## [7.10.0]
 
-Expanding "N × SQL repeated:" no longer overlaps the rows below, chip rows align to the same content column as decorated lines, the redundant `»` separator is gone from line decorations, and the **About Saropa** panel now renders the changelog as formatted markdown (headings, bullets, bold, italic, code, rules) with selectable text, plus a press-and-hold on the "Saropa Log Capture vX.Y.Z" title copies the title to the clipboard. [log](https://github.com/saropa/saropa-log-capture/blob/v7.10.0/CHANGELOG.md)
+Expanding "N × SQL repeated:" no longer overlaps the rows below, chip rows align to the same content column as decorated lines, the redundant `»` separator is gone from line decorations, and the **About Saropa** panel now renders the changelog as formatted markdown (headings, bullets, bold, italic, code, rules) with selectable text, plus a press-and-hold on the "Saropa Log Capture vX.Y.Z" title copies the title to the clipboard. [log](https://github.com/saropa/saropa-log-capture/blob/v7.10.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-10-0)
 
 ### Added
 - **About panel: long-press title to copy "Saropa Log Capture vX.Y.Z"** — Press and hold the title row in the About Saropa panel for half a second to copy the full product name + version string to the clipboard; the existing copy toast confirms what landed. Useful for pasting into bug reports without retyping the version. Mouse and touch are both wired, and the row dims briefly during the press so the gesture is discoverable.
@@ -1292,7 +1292,7 @@ Expanding "N × SQL repeated:" no longer overlaps the rows below, chip rows alig
 
 ## [7.9.0]
 
-Navigator arrows now use proper VS Code icons and fade when the panel is in the background, signal reports get a two-column layout with collapsible sections and visual polish, and several rendering bugs are squashed. [log](https://github.com/saropa/saropa-log-capture/blob/v7.9.0/CHANGELOG.md)
+Navigator arrows now use proper VS Code icons and fade when the panel is in the background, signal reports get a two-column layout with collapsible sections and visual polish, and several rendering bugs are squashed. [log](https://github.com/saropa/saropa-log-capture/blob/v7.9.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-9-0)
 
 ### Changed
 - **Navigator arrows use codicon chevrons** — Replaced Unicode block arrows (⬆/⬇) with `codicon-chevron-up` / `codicon-chevron-down` so the top/bottom jump buttons look like intentional UI, not stray lines.
@@ -1325,7 +1325,7 @@ Navigator arrows now use proper VS Code icons and fade when the panel is in the 
 
 ## [7.8.4]
 
-The keyword watch badge now resets when you look at the panel, so it only shows hits you haven't seen. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.4/CHANGELOG.md)
+The keyword watch badge now resets when you look at the panel, so it only shows hits you haven't seen. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-8-4)
 
 ### Fixed
 
@@ -1335,7 +1335,7 @@ The keyword watch badge now resets when you look at the panel, so it only shows 
 
 ## [7.8.3]
 
-Post-capture toast gains Always Open and Don't Ask Again buttons, the l10n translation pipeline now auto-syncs and translates all 10 locale bundles with brand-name protection, and context menu items show keyboard shortcut hints. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.3/CHANGELOG.md)
+Post-capture toast gains Always Open and Don't Ask Again buttons, the l10n translation pipeline now auto-syncs and translates all 10 locale bundles with brand-name protection, and context menu items show keyboard shortcut hints. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-8-3)
 
 ### Added
 
@@ -1352,7 +1352,7 @@ Post-capture toast gains Always Open and Don't Ask Again buttons, the l10n trans
 
 ## [7.8.2]
 
-Context menu gets positive toggle language, "View" prefixes for navigation actions, tooltips on every item, keyboard shortcut hints, and a renamed "Tall rows" option; icon bar is wider and the session panel shrinks narrower. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.2/CHANGELOG.md)
+Context menu gets positive toggle language, "View" prefixes for navigation actions, tooltips on every item, keyboard shortcut hints, and a renamed "Tall rows" option; icon bar is wider and the session panel shrinks narrower. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-8-2)
 
 ### Changed
 
@@ -1372,7 +1372,7 @@ Context menu gets positive toggle language, "View" prefixes for navigation actio
 
 ## [7.8.1]
 
-Fixes icon bar layout when a horizontal scrollbar is present, a signal panel crash on the PERFORMANCE link, and adds line numbers to the Layout submenu. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.1/CHANGELOG.md)
+Fixes icon bar layout when a horizontal scrollbar is present, a signal panel crash on the PERFORMANCE link, and adds line numbers to the Layout submenu. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-8-1)
 
 ### Fixed
 
@@ -1400,7 +1400,7 @@ Fixes icon bar layout when a horizontal scrollbar is present, a signal panel cra
 
 ## [7.8.0]
 
-Right-click → Copy & Export → Copy Line now copies the line you actually right-clicked, even if there's a stale shift-click selection from earlier in the session, and every copy from the context menu shows an instant in-viewer toast (e.g. `Copied lines 116-225 (1,247 characters)`) so you can confirm what landed on the clipboard at a glance. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.0/CHANGELOG.md)
+Right-click → Copy & Export → Copy Line now copies the line you actually right-clicked, even if there's a stale shift-click selection from earlier in the session, and every copy from the context menu shows an instant in-viewer toast (e.g. `Copied lines 116-225 (1,247 characters)`) so you can confirm what landed on the clipboard at a glance. [log](https://github.com/saropa/saropa-log-capture/blob/v7.8.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-8-0)
 
 ### Fixed
 
@@ -1426,7 +1426,7 @@ Right-click → Copy & Export → Copy Line now copies the line you actually rig
 
 ## [7.7.0]
 
-Each expand/collapse in the log viewer now has its own dedicated control instead of overloading the severity dot, the Counter toggle is renamed Line numbers and moved to Layout, the permanent 99+ badge on the Logs icon is gone, dragged-in context lines (stack frames, repeat chips) mute correctly under level filters, and within-line text selection in the viewer works again. [log](https://github.com/saropa/saropa-log-capture/blob/v7.7.0/CHANGELOG.md)
+Each expand/collapse in the log viewer now has its own dedicated control instead of overloading the severity dot, the Counter toggle is renamed Line numbers and moved to Layout, the permanent 99+ badge on the Logs icon is gone, dragged-in context lines (stack frames, repeat chips) mute correctly under level filters, and within-line text selection in the viewer works again. [log](https://github.com/saropa/saropa-log-capture/blob/v7.7.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-7-0)
 
 ### Changed
 
@@ -1449,7 +1449,7 @@ Each expand/collapse in the log viewer now has its own dedicated control instead
 
 ## [7.6.0]
 
-Native tooltips and an F1 shortcuts hint across the log viewer, a workspace setting for visual spacing; fixes blank lines that were rendering at full height instead of quarter height in the viewer and HTML exports; clicking the footer filename now opens a unified Log file dialog with editor / folder / copy actions. [log](https://github.com/saropa/saropa-log-capture/blob/v7.6.0/CHANGELOG.md)
+Native tooltips and an F1 shortcuts hint across the log viewer, a workspace setting for visual spacing; fixes blank lines that were rendering at full height instead of quarter height in the viewer and HTML exports; clicking the footer filename now opens a unified Log file dialog with editor / folder / copy actions. [log](https://github.com/saropa/saropa-log-capture/blob/v7.6.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-6-0)
 
 ### Added
 
@@ -1479,7 +1479,7 @@ Native tooltips and an F1 shortcuts hint across the log viewer, a workspace sett
 
 ## [7.5.7]
 
-Session-group primary row favors the app log whose `Project:` header matches the workspace folder that contains the log directory when several captures share a session group, instead of picking only by timestamp; repeated identical stack headers collapse into an `N × stack repeated` chip; copy on collapsed SQL-repeat rows expands to the full underlying lines. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.7/CHANGELOG.md)
+Session-group primary row favors the app log whose `Project:` header matches the workspace folder that contains the log directory when several captures share a session group, instead of picking only by timestamp; repeated identical stack headers collapse into an `N × stack repeated` chip; copy on collapsed SQL-repeat rows expands to the full underlying lines. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.7/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-7)
 
 ### Changed
 
@@ -1494,7 +1494,7 @@ Session-group primary row favors the app log whose `Project:` header matches the
 
 ## [7.5.5]
 
-Toolbar footer level chips show letter codes beside each dot, DB-signal markers honor level filters, prefixless Android `system_server` noise respects Device tier, and drag-select / streaming tail rendering are more reliable. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.5/CHANGELOG.md)
+Toolbar footer level chips show letter codes beside each dot, DB-signal markers honor level filters, prefixless Android `system_server` noise respects Device tier, and drag-select / streaming tail rendering are more reliable. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.5/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-5)
 
 ### Changed
 
@@ -1512,7 +1512,7 @@ Toolbar footer level chips show letter codes beside each dot, DB-signal markers 
 
 ## [7.5.4]
 
-Tones down minimap colors after the v7.5.3 per-pixel paint change made the severity, performance, database, and SQL bands too bright. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.4/CHANGELOG.md)
+Tones down minimap colors after the v7.5.3 per-pixel paint change made the severity, performance, database, and SQL bands too bright. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-4)
 
 ### Changed
 
@@ -1522,7 +1522,7 @@ Tones down minimap colors after the v7.5.3 per-pixel paint change made the sever
 
 ## [7.5.3]
 
-Minimap now uses deterministic per-pixel severity reduction so high-severity signals stay visible even when info/debug are hidden, the `Open Log` action on the post-capture notification opens the Log Viewer instead of a hidden editor tab, and the native scrollbar toggle hides and shows reliably. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.3/CHANGELOG.md)
+Minimap now uses deterministic per-pixel severity reduction so high-severity signals stay visible even when info/debug are hidden, the `Open Log` action on the post-capture notification opens the Log Viewer instead of a hidden editor tab, and the native scrollbar toggle hides and shows reliably. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-3)
 
 ### Changed
 
@@ -1537,7 +1537,7 @@ Minimap now uses deterministic per-pixel severity reduction so high-severity sig
 
 ## [7.5.2]
 
-The minimap now reads as a true density map with faint gray ticks under severity bars, and icon-bar separators are visible across themes. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.2/CHANGELOG.md)
+The minimap now reads as a true density map with faint gray ticks under severity bars, and icon-bar separators are visible across themes. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-2)
 
 ### Fixed
 
@@ -1548,7 +1548,7 @@ The minimap now reads as a true density map with faint gray ticks under severity
 
 ## [7.5.1]
 
-Adds live font-size/line-height controls, tighter default row spacing, better minimap color balance, and a reliable native-scrollbar toggle. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.1/CHANGELOG.md)
+Adds live font-size/line-height controls, tighter default row spacing, better minimap color balance, and a reliable native-scrollbar toggle. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-1)
 
 ### Added
 
@@ -1568,7 +1568,7 @@ Adds live font-size/line-height controls, tighter default row spacing, better mi
 
 ## [7.5.0]
 
-Captured files now keep every line, repeat collapse uses click-to-expand outlined dots, stack traces default to collapsed, ASCII banners render as a tight block, streaming lines honor filters on arrival, and the context menu adds Copy Line Number/Timestamp. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.0/CHANGELOG.md)
+Captured files now keep every line, repeat collapse uses click-to-expand outlined dots, stack traces default to collapsed, ASCII banners render as a tight block, streaming lines honor filters on arrival, and the context menu adds Copy Line Number/Timestamp. [log](https://github.com/saropa/saropa-log-capture/blob/v7.5.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-5-0)
 
 ### Added
 
@@ -1598,7 +1598,7 @@ Captured files now keep every line, repeat collapse uses click-to-expand outline
 
 ## [7.4.0]
 
-Adds a DB-signal marker toggle and hidden-gap click-to-peek, groups Flutter exception banners into one error block, and fixes duplicate log loading plus level-classification edge cases. [log](https://github.com/saropa/saropa-log-capture/blob/v7.4.0/CHANGELOG.md)
+Adds a DB-signal marker toggle and hidden-gap click-to-peek, groups Flutter exception banners into one error block, and fixes duplicate log loading plus level-classification edge cases. [log](https://github.com/saropa/saropa-log-capture/blob/v7.4.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-4-0)
 
 ### Added
 
@@ -1622,7 +1622,7 @@ Adds a DB-signal marker toggle and hidden-gap click-to-peek, groups Flutter exce
 
 ## [7.3.0]
 
-Logs panel rows now include Reveal in File Explorer, log context actions are grouped under Export/Copy flyouts, and session logs auto-bundle with Drift Advisor/Logcat sidecars into one expandable entry. [log](https://github.com/saropa/saropa-log-capture/blob/v7.3.0/CHANGELOG.md)
+Logs panel rows now include Reveal in File Explorer, log context actions are grouped under Export/Copy flyouts, and session logs auto-bundle with Drift Advisor/Logcat sidecars into one expandable entry. [log](https://github.com/saropa/saropa-log-capture/blob/v7.3.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-3-0)
 
 ### Added
 
@@ -1652,7 +1652,7 @@ Logs panel rows now include Reveal in File Explorer, log context actions are gro
 
 ## [7.2.2]
 
-Reorganizes the icon bar into clearer groups, renames the Find icon to Find in Files, and stops count badges from doubling up next to button labels. [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.2/CHANGELOG.md)
+Reorganizes the icon bar into clearer groups, renames the Find icon to Find in Files, and stops count badges from doubling up next to button labels. [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-2-2)
 
 ### Changed
 
@@ -1667,7 +1667,7 @@ Reorganizes the icon bar into clearer groups, renames the Find icon to Find in F
 
 ## [7.2.1]
 
-Fixes the duplicate end-of-capture notifications that could appear after a single debug run, and renames that notification from "Session Complete" to "Log Captured". [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.1/CHANGELOG.md)
+Fixes the duplicate end-of-capture notifications that could appear after a single debug run, and renames that notification from "Session Complete" to "Log Captured". [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-2-1)
 
 ### Fixed
 
@@ -1681,7 +1681,7 @@ Fixes the duplicate end-of-capture notifications that could appear after a singl
 
 ## [7.2.0]
 
-Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTML, a floating search overlay, capture on/off status-bar toggle, full F1 shortcuts reference, and richer signal reports (stack traces, fingerprints, cross-session history). [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.0/CHANGELOG.md)
+Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTML, a floating search overlay, capture on/off status-bar toggle, full F1 shortcuts reference, and richer signal reports (stack traces, fingerprints, cross-session history). [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-2-0)
 
 ### Added
 
@@ -1750,7 +1750,7 @@ Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTM
 
 ## [7.2.0]
 
-Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTML, a floating search overlay, capture on/off status-bar toggle, full F1 shortcuts reference, and richer signal reports (stack traces, fingerprints, cross-session history). [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.0/CHANGELOG.md)
+Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTML, a floating search overlay, capture on/off status-bar toggle, full F1 shortcuts reference, and richer signal reports (stack traces, fingerprints, cross-session history). [log](https://github.com/saropa/saropa-log-capture/blob/v7.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-2-0)
 
 ### Added
 
@@ -1819,7 +1819,7 @@ Adds a dedicated Collections panel, structured viewers for markdown/JSON/CSV/HTM
 
 ## [7.1.1]
 
-Stops false-positive HTTP signals from Android PID numbers, restricts extension-side signal scanning to error-level logcat lines, scales continuation and category badges with zoom, and consolidates duplicate ANR reports. [log](https://github.com/saropa/saropa-log-capture/blob/v7.1.1/CHANGELOG.md)
+Stops false-positive HTTP signals from Android PID numbers, restricts extension-side signal scanning to error-level logcat lines, scales continuation and category badges with zoom, and consolidates duplicate ANR reports. [log](https://github.com/saropa/saropa-log-capture/blob/v7.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-1-1)
 
 ### Fixed
 
@@ -1834,7 +1834,7 @@ Stops false-positive HTTP signals from Android PID numbers, restricts extension-
 
 ## [7.1.0]
 
-Simplifies the filter drawer to three core sections, adds a dedicated Tags & Origins slide-out panel for chip-heavy browsing, and renames log input categories for clarity. [log](https://github.com/saropa/saropa-log-capture/blob/v7.1.0/CHANGELOG.md)
+Simplifies the filter drawer to three core sections, adds a dedicated Tags & Origins slide-out panel for chip-heavy browsing, and renames log input categories for clarity. [log](https://github.com/saropa/saropa-log-capture/blob/v7.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-1-0)
 
 ### Changed
 
@@ -1854,7 +1854,7 @@ Simplifies the filter drawer to three core sections, adds a dedicated Tags & Ori
 
 ## [7.0.0]
 
-Overhauls the filter panel into focused sections with a dedicated Tags & Origins side panel, adds drag-to-resize scroll map, and replaces the old Insights panel with a unified Signals system — cross-session trends, co-occurrence detection, severity classification, recurring signal notifications, full markdown reports with evidence context and stack traces, and Drift Advisor integration for SQL signals. [log](https://github.com/saropa/saropa-log-capture/blob/v7.0.0/CHANGELOG.md)
+Overhauls the filter panel into focused sections with a dedicated Tags & Origins side panel, adds drag-to-resize scroll map, and replaces the old Insights panel with a unified Signals system — cross-session trends, co-occurrence detection, severity classification, recurring signal notifications, full markdown reports with evidence context and stack traces, and Drift Advisor integration for SQL signals. [log](https://github.com/saropa/saropa-log-capture/blob/v7.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/7.x/#v7-0-0)
 
 ### Changed
 
@@ -1937,7 +1937,7 @@ Overhauls the filter panel into focused sections with a dedicated Tags & Origins
 
 ## [6.2.1]
 
-Fixes CI failures from a wrong CSS test selector and outdated coverage thresholds. [log](https://github.com/saropa/saropa-log-capture/blob/v6.2.1/CHANGELOG.md)
+Fixes CI failures from a wrong CSS test selector and outdated coverage thresholds. [log](https://github.com/saropa/saropa-log-capture/blob/v6.2.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/6.x/#v6-2-1)
 
 ### Internal
 
@@ -1948,7 +1948,7 @@ Fixes CI failures from a wrong CSS test selector and outdated coverage threshold
 
 ## [6.2.0]
 
-Captures missed Flutter starts, adds collapsible Project Logs day groups, tri-state tier filters, and auto Flutter crash-log import. [log](https://github.com/saropa/saropa-log-capture/blob/v6.2.0/CHANGELOG.md)
+Captures missed Flutter starts, adds collapsible Project Logs day groups, tri-state tier filters, and auto Flutter crash-log import. [log](https://github.com/saropa/saropa-log-capture/blob/v6.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/6.x/#v6-2-0)
 
 ### Fixed
 
@@ -1964,7 +1964,7 @@ Captures missed Flutter starts, adds collapsible Project Logs day groups, tri-st
 
 ## [6.1.1]
 
-Fixes Project Logs active-session tracking, and adds broader date and name-based session filters. [log](https://github.com/saropa/saropa-log-capture/blob/v6.1.1/CHANGELOG.md)
+Fixes Project Logs active-session tracking, and adds broader date and name-based session filters. [log](https://github.com/saropa/saropa-log-capture/blob/v6.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/6.x/#v6-1-1)
 
 ### Fixed
 
@@ -1983,7 +1983,7 @@ Fixes Project Logs active-session tracking, and adds broader date and name-based
 ## [6.1.0]
 
 Adds session-time toggles, signal-report saving, PERF-line detection, and a configurable slow-operation threshold.
-[log](https://github.com/saropa/saropa-log-capture/blob/v6.1.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v6.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/6.x/#v6-1-0)
 
 ### Added
 
@@ -2019,7 +2019,7 @@ Adds session-time toggles, signal-report saving, PERF-line detection, and a conf
 ## [6.0.0]
 
 Adds structured log parsing, evidence-rich signal reports, metadata click-to-filter, and non-SQL signal detection.
-[log](https://github.com/saropa/saropa-log-capture/blob/v6.0.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v6.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/6.x/#v6-0-0)
 
 ### Added
 
@@ -2055,7 +2055,7 @@ Adds structured log parsing, evidence-rich signal reports, metadata click-to-fil
 ## [5.8.0]
 
 Adds Collapse All and DB timestamp-burst detection, and fixes stack severity inheritance plus copy/decor behavior.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.8.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.8.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-8-0)
 
 ### Added
 
@@ -2080,7 +2080,7 @@ Adds Collapse All and DB timestamp-burst detection, and fixes stack severity inh
 ## [5.7.1]
 
 Fixes an options panel crash when severity keywords haven't loaded yet.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.7.1/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.7.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-7-1)
 
 ### Fixed
 
@@ -2091,7 +2091,7 @@ Fixes an options panel crash when severity keywords haven't loaded yet.
 ## [5.7.0]
 
 Adds configurable severity keywords, console continuation grouping, decorated copy, source-tag stripping, and stack-frame defaults.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.7.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.7.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-7-0)
 
 ### Added
 
@@ -2117,7 +2117,7 @@ Adds configurable severity keywords, console continuation grouping, decorated co
 ## [5.6.3]
 
 Adds an experimental ASCII-art detector with majority-in-window scoring.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.3/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-6-3)
 
 ### Added
 
@@ -2133,7 +2133,7 @@ Adds an experimental ASCII-art detector with majority-in-window scoring.
 ## [5.6.2]
 
 Fixes ASCII-art block grouping for logcat-prefixed lines.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.2/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-6-2)
 
 ### Fixed
 
@@ -2144,7 +2144,7 @@ Fixes ASCII-art block grouping for logcat-prefixed lines.
 ## [5.6.1]
 
 Housekeeping: split oversized files and fixed a minification-broken test.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.1/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-6-1)
 
 ### Fixed
 
@@ -2161,7 +2161,7 @@ Housekeeping: split oversized files and fixed a minification-broken test.
 ## [5.6.0]
 
 Auto-loads the active session on tab focus, groups ASCII art into blocks, and adds Copy All Filtered.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.6.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-6-0)
 
 ### Added
 
@@ -2188,7 +2188,7 @@ Auto-loads the active session on tab focus, groups ASCII art into blocks, and ad
 ## [5.5.3]
 
 Merges duplicate logcat error hints that differ only by timestamp.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.3/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-5-3)
 
 ### Fixed
 
@@ -2199,7 +2199,7 @@ Merges duplicate logcat error hints that differ only by timestamp.
 ## [5.5.2]
 
 Internal cleanup: reduced oversized parameter lists and split large files.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.2/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-5-2)
 
 ### Internal
 
@@ -2215,7 +2215,7 @@ Internal cleanup: reduced oversized parameter lists and split large files.
 ## [5.5.1]
 
 Fixes false error badges on device system logs and a broken `SocketException` pattern.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.1/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-5-1)
 
 ### Fixed
 
@@ -2232,7 +2232,7 @@ Fixes false error badges on device system logs and a broken `SocketException` pa
 ## [5.5.0]
 
 Adds three-tier device-log sorting so noise stays hidden and real crashes stay visible.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.5.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-5-0)
 
 ### Added
 
@@ -2263,7 +2263,7 @@ Adds three-tier device-log sorting so noise stays hidden and real crashes stay v
 ## [5.4.2]
 
 Fixes duplicate and unstable entries in the signals panel — repeated errors now merge into one signal, ranked by how often they appear instead of how recently they arrived.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.4.2/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.4.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-4-2)
 
 ### Fixed
 
@@ -2283,7 +2283,7 @@ Fixes duplicate and unstable entries in the signals panel — repeated errors no
 ## [5.4.1]
 
 Fixes the Integrations panel expand/collapse toggle and resolves CI build failures from stale compiled files.
-[log](https://github.com/saropa/saropa-log-capture/blob/v5.4.1/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v5.4.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-4-1)
 
 ### Fixed
 
@@ -2300,7 +2300,7 @@ Fixes the Integrations panel expand/collapse toggle and resolves CI build failur
 
 ## [5.4.0]
 
-Adds lint diagnostic badges on log lines that reference files with active VS Code diagnostics. [log](https://github.com/saropa/saropa-log-capture/blob/v5.4.0/CHANGELOG.md)
+Adds lint diagnostic badges on log lines that reference files with active VS Code diagnostics. [log](https://github.com/saropa/saropa-log-capture/blob/v5.4.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-4-0)
 
 ### Added
 
@@ -2311,7 +2311,7 @@ Adds lint diagnostic badges on log lines that reference files with active VS Cod
 
 ## [5.3.0]
 
-Adds per-signal dismiss, search/filter count badges, database level classification, and toolbar/resize fixes. [log](https://github.com/saropa/saropa-log-capture/blob/v5.3.0/CHANGELOG.md)
+Adds per-signal dismiss, search/filter count badges, database level classification, and toolbar/resize fixes. [log](https://github.com/saropa/saropa-log-capture/blob/v5.3.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-3-0)
 
 ### Added
 
@@ -2351,7 +2351,7 @@ Adds per-signal dismiss, search/filter count badges, database level classificati
 
 ## [5.2.0]
 
-Fixes trailing-CR tofu boxes, logcat level misclassification, and search-input clearing; adds channel badges, raw copy, and quick-save export. [log](https://github.com/saropa/saropa-log-capture/blob/v5.2.0/CHANGELOG.md)
+Fixes trailing-CR tofu boxes, logcat level misclassification, and search-input clearing; adds channel badges, raw copy, and quick-save export. [log](https://github.com/saropa/saropa-log-capture/blob/v5.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-2-0)
 
 ### Fixed
 
@@ -2384,7 +2384,7 @@ Fixes trailing-CR tofu boxes, logcat level misclassification, and search-input c
 
 ## [5.1.2]
 
-New extension and sidebar icons with severity dots and Saropa brand colors. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.2/CHANGELOG.md)
+New extension and sidebar icons with severity dots and Saropa brand colors. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-1-2)
 
 ### Changed
 
@@ -2395,7 +2395,7 @@ New extension and sidebar icons with severity dots and Saropa brand colors. [log
 
 ## [5.1.1]
 
-Internal cleanup: publish script path fix and test file splits. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.1/CHANGELOG.md)
+Internal cleanup: publish script path fix and test file splits. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-1-1)
 
 ### Internal
 
@@ -2407,7 +2407,7 @@ Internal cleanup: publish script path fix and test file splits. [log](https://gi
 
 ## [5.1.0]
 
-Adds adb logcat streaming, continuation collapse for split output, hidden-line chevrons, smoother toolbar animations, and SQL verb filter chips. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.0/CHANGELOG.md)
+Adds adb logcat streaming, continuation collapse for split output, hidden-line chevrons, smoother toolbar animations, and SQL verb filter chips. [log](https://github.com/saropa/saropa-log-capture/blob/v5.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-1-0)
 
 ### Added
 
@@ -2439,7 +2439,7 @@ Adds adb logcat streaming, continuation collapse for split output, hidden-line c
 
 ## [5.0.3]
 
-Fixes unresponsive toolbar search/actions menus, applies standard VS Code theming, and adds an element-ID wiring test for stale references. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.3/CHANGELOG.md)
+Fixes unresponsive toolbar search/actions menus, applies standard VS Code theming, and adds an element-ID wiring test for stale references. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-0-3)
 
 ### Changed
 
@@ -2459,7 +2459,7 @@ Fixes unresponsive toolbar search/actions menus, applies standard VS Code themin
 
 ## [5.0.2]
 
-Adds two-pass Project Logs loading with shimmer previews, hardens webview null guards, and routes webview errors to the output channel. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.2/CHANGELOG.md)
+Adds two-pass Project Logs loading with shimmer previews, hardens webview null guards, and routes webview errors to the output channel. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-0-2)
 
 ### Changed
 
@@ -2496,7 +2496,7 @@ Adds two-pass Project Logs loading with shimmer previews, hardens webview null g
 
 ## [5.0.1]
 
-Fixes webview null-reference crashes from 5.0.0 and restores context-menu toggle labels. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.1/CHANGELOG.md)
+Fixes webview null-reference crashes from 5.0.0 and restores context-menu toggle labels. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-0-1)
 
 ### Fixed
 
@@ -2511,7 +2511,7 @@ Fixes webview null-reference crashes from 5.0.0 and restores context-menu toggle
 
 ## [5.0.0]
 
-Consolidates header/footer controls into one persistent toolbar with a collapsible filter drawer and search flyout, and adds scroll-map upgrades, duplicate-line collapsing, and Drift debug server detection in SQL Query History. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.0/CHANGELOG.md)
+Consolidates header/footer controls into one persistent toolbar with a collapsible filter drawer and search flyout, and adds scroll-map upgrades, duplicate-line collapsing, and Drift debug server detection in SQL Query History. [log](https://github.com/saropa/saropa-log-capture/blob/v5.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/5.x/#v5-0-0)
 
 ### Changed
 
@@ -2565,7 +2565,7 @@ Consolidates header/footer controls into one persistent toolbar with a collapsib
 
 ## [4.2.0]
 
-Unifies severity bar and line text colors with matching VS Code theme tokens, fixes pop-out full-load on open, and resolves minimap, copy/export, and layout edge cases. [log](https://github.com/saropa/saropa-log-capture/blob/v4.2.0/CHANGELOG.md)
+Unifies severity bar and line text colors with matching VS Code theme tokens, fixes pop-out full-load on open, and resolves minimap, copy/export, and layout edge cases. [log](https://github.com/saropa/saropa-log-capture/blob/v4.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/4.x/#v4-2-0)
 
 ### Changed
 
@@ -2591,7 +2591,7 @@ Unifies severity bar and line text colors with matching VS Code theme tokens, fi
 
 ## [4.1.0]
 
-Adds Explain with AI in Integrations (with fallback when no chat model is available), treats captured stderr like other channels by default (with opt-in error override), and polishes options/stack-trace handling. [log](https://github.com/saropa/saropa-log-capture/blob/v4.1.0/CHANGELOG.md)
+Adds Explain with AI in Integrations (with fallback when no chat model is available), treats captured stderr like other channels by default (with opt-in error override), and polishes options/stack-trace handling. [log](https://github.com/saropa/saropa-log-capture/blob/v4.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/4.x/#v4-1-0)
 
 ### Added
 
@@ -2613,7 +2613,7 @@ Adds Explain with AI in Integrations (with fallback when no chat model is availa
 
 ## [4.0.1]
 
-Refines error tinting so Drift SQL traces stay query/debug output, replaces the signals strength label with compact emoji + tooltip, and moves SQL Query History to a sortable table. [log](https://github.com/saropa/saropa-log-capture/blob/v4.0.1/CHANGELOG.md)
+Refines error tinting so Drift SQL traces stay query/debug output, replaces the signals strength label with compact emoji + tooltip, and moves SQL Query History to a sortable table. [log](https://github.com/saropa/saropa-log-capture/blob/v4.0.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/4.x/#v4-0-1)
 
 ### Changed
 
@@ -2628,7 +2628,7 @@ Refines error tinting so Drift SQL traces stay query/debug output, replaces the 
 ## [4.0.0]
 
 Focuses on richer cross-source debugging: new database/browser/security context flows with stronger request-ID correlation, plus accessibility and SQL-history reliability polish.
-[log](https://github.com/saropa/saropa-log-capture/blob/v4.0.0/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v4.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/4.x/#v4-0-0)
 
 ### Added
 
@@ -2694,7 +2694,7 @@ Focuses on richer cross-source debugging: new database/browser/security context 
 
 ## [3.14.0]
 
-Cleans up SQL history (deduped rows, HTML entities, copy UX), renames Hypotheses to Signals, and polishes options/search/actions UI. [log](https://github.com/saropa/saropa-log-capture/blob/v3.14.0/CHANGELOG.md)
+Cleans up SQL history (deduped rows, HTML entities, copy UX), renames Hypotheses to Signals, and polishes options/search/actions UI. [log](https://github.com/saropa/saropa-log-capture/blob/v3.14.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-14-0)
 
 ### Added
 
@@ -2734,7 +2734,7 @@ Cleans up SQL history (deduped rows, HTML entities, copy UX), renames Hypotheses
 
 ## [3.13.0]
 
-Major database-tooling release: SQL pattern chips, N+1 detection, slow-burst markers, repeat drilldown, minimap SQL density, root-cause hypotheses, comparison diffs, and noise learning. [log](https://github.com/saropa/saropa-log-capture/blob/v3.13.0/CHANGELOG.md)
+Major database-tooling release: SQL pattern chips, N+1 detection, slow-burst markers, repeat drilldown, minimap SQL density, root-cause hypotheses, comparison diffs, and noise learning. [log](https://github.com/saropa/saropa-log-capture/blob/v3.13.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-13-0)
 
 ### Added
 
@@ -2826,7 +2826,7 @@ Major database-tooling release: SQL pattern chips, N+1 detection, slow-burst mar
 
 ## [3.12.1]
 
-Adds an always-show search-toggles setting, switches session-nav buttons to icon-only, and repositions the compress-lines control. [log](https://github.com/saropa/saropa-log-capture/blob/v3.12.1/CHANGELOG.md)
+Adds an always-show search-toggles setting, switches session-nav buttons to icon-only, and repositions the compress-lines control. [log](https://github.com/saropa/saropa-log-capture/blob/v3.12.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-12-1)
 
 ### Added
 
@@ -2848,7 +2848,7 @@ Adds an always-show search-toggles setting, switches session-nav buttons to icon
 
 ## [3.12.0]
 
-Introduces compress lines (consecutive duplicate collapse with xN badges), moves in-log search to a compact title-bar field, and fixes jump-button placement and search-history cleanup. [log](https://github.com/saropa/saropa-log-capture/blob/v3.12.0/CHANGELOG.md)
+Introduces compress lines (consecutive duplicate collapse with xN badges), moves in-log search to a compact title-bar field, and fixes jump-button placement and search-history cleanup. [log](https://github.com/saropa/saropa-log-capture/blob/v3.12.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-12-0)
 
 ### Added
 
@@ -2880,7 +2880,7 @@ Introduces compress lines (consecutive duplicate collapse with xN badges), moves
 
 ## [3.11.0]
 
-Adds clear Settings UI titles for every extension option, and fixes the Performance chip, virtual-scroll flicker, jump-button placement, and submenu clipping. [log](https://github.com/saropa/saropa-log-capture/blob/v3.11.0/CHANGELOG.md)
+Adds clear Settings UI titles for every extension option, and fixes the Performance chip, virtual-scroll flicker, jump-button placement, and submenu clipping. [log](https://github.com/saropa/saropa-log-capture/blob/v3.11.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-11-0)
 
 ### Changed
 
@@ -2904,7 +2904,7 @@ Adds clear Settings UI titles for every extension option, and fixes the Performa
 
 ## [3.10.0]
 
-Broadens ecosystem support and improves day-to-day cross-source debugging. [log](https://github.com/saropa/saropa-log-capture/blob/v3.10.0/CHANGELOG.md)
+Broadens ecosystem support and improves day-to-day cross-source debugging. [log](https://github.com/saropa/saropa-log-capture/blob/v3.10.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-10-0)
 
 ### Added
 
@@ -2940,7 +2940,7 @@ Broadens ecosystem support and improves day-to-day cross-source debugging. [log]
 
 ## [3.9.1]
 
-Fixes footer path gestures: double-click opens the log’s containing folder, and hold-to-copy shows a status bar confirmation. [log](https://github.com/saropa/saropa-log-capture/blob/v3.9.1/CHANGELOG.md)
+Fixes footer path gestures: double-click opens the log’s containing folder, and hold-to-copy shows a status bar confirmation. [log](https://github.com/saropa/saropa-log-capture/blob/v3.9.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-9-1)
 
 ### Fixed
 
@@ -2952,7 +2952,7 @@ Fixes footer path gestures: double-click opens the log’s containing folder, an
 
 ## [3.9.0]
 
-Improves the log viewer with tabbed Insights, markdown copy, and scrollbar control; fixes text selection while tailing and refines elapsed-time/jump-button behavior. [log](https://github.com/saropa/saropa-log-capture/blob/v3.9.0/CHANGELOG.md)
+Improves the log viewer with tabbed Insights, markdown copy, and scrollbar control; fixes text selection while tailing and refines elapsed-time/jump-button behavior. [log](https://github.com/saropa/saropa-log-capture/blob/v3.9.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-9-0)
 
 ### Fixed
 
@@ -2984,7 +2984,7 @@ Improves the log viewer with tabbed Insights, markdown copy, and scrollbar contr
 
 ## [3.8.0]
 
-Adds viewer code-quality metrics, regression hints (blame and first-seen), and smart bookmark suggestions; fixes context-menu and selection behavior. [log](https://github.com/saropa/saropa-log-capture/blob/v3.8.0/CHANGELOG.md)
+Adds viewer code-quality metrics, regression hints (blame and first-seen), and smart bookmark suggestions; fixes context-menu and selection behavior. [log](https://github.com/saropa/saropa-log-capture/blob/v3.8.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-8-0)
 
 ### Fixed
 
@@ -3006,7 +3006,7 @@ Adds viewer code-quality metrics, regression hints (blame and first-seen), and s
 
 ## [3.7.1]
 
-Stabilizes Project Logs and extension development by fixing a crash, wiring proposed APIs correctly, and aligning Insight → Insights naming. [log](https://github.com/saropa/saropa-log-capture/blob/v3.7.1/CHANGELOG.md)
+Stabilizes Project Logs and extension development by fixing a crash, wiring proposed APIs correctly, and aligning Insight → Insights naming. [log](https://github.com/saropa/saropa-log-capture/blob/v3.7.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-7-1)
 
 ### Fixed
 
@@ -3026,7 +3026,7 @@ Stabilizes Project Logs and extension development by fixing a crash, wiring prop
 
 ## [3.7.0]
 
-Major UX release focused on webview accessibility, a unified Insights panel, smarter Flutter/Dart memory classification, and modularized large files. [log](https://github.com/saropa/saropa-log-capture/blob/v3.7.0/CHANGELOG.md)
+Major UX release focused on webview accessibility, a unified Insights panel, smarter Flutter/Dart memory classification, and modularized large files. [log](https://github.com/saropa/saropa-log-capture/blob/v3.7.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-7-0)
 
 ### Added
 
@@ -3044,7 +3044,7 @@ Major UX release focused on webview accessibility, a unified Insights panel, sma
 
 ## [3.6.2]
 
-Empty-log fixes (late-start fallback for Dart run, 30s recent-child window, runbook/diagnostic updates), Project Logs recent-update indicators with last-viewed tracking, and investigation UX improvements. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.2/CHANGELOG.md)
+Empty-log fixes (late-start fallback for Dart run, 30s recent-child window, runbook/diagnostic updates), Project Logs recent-update indicators with last-viewed tracking, and investigation UX improvements. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-6-2)
 
 ### Added
 
@@ -3064,7 +3064,7 @@ Empty-log fixes (late-start fallback for Dart run, 30s recent-child window, runb
 
 ## [3.6.1]
 
-Empty-log fixes and capture safeguards: replay early output, single/multi-session fallbacks, race guard, buffer-timeout warning, and optional diagnostic capture. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.1/CHANGELOG.md)
+Empty-log fixes and capture safeguards: replay early output, single/multi-session fallbacks, race guard, buffer-timeout warning, and optional diagnostic capture. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-6-1)
 
 ### Added
 
@@ -3088,7 +3088,7 @@ Empty-log fixes and capture safeguards: replay early output, single/multi-sessio
 
 ## [3.6.0]
 
-Enhances error analysis with hover popups and inline triage controls. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.0/CHANGELOG.md)
+Enhances error analysis with hover popups and inline triage controls. [log](https://github.com/saropa/saropa-log-capture/blob/v3.6.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-6-0)
 
 ### Added
 
@@ -3127,7 +3127,7 @@ Enhances error analysis with hover popups and inline triage controls. [log](http
 
 ## [3.5.4]
 
-Replay controls redesigned for a cleaner, less intrusive UX. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.4/CHANGELOG.md)
+Replay controls redesigned for a cleaner, less intrusive UX. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-5-4)
 
 ### Changed
 
@@ -3143,7 +3143,7 @@ Replay controls redesigned for a cleaner, less intrusive UX. [log](https://githu
 
 ## [3.5.3]
 
-[log](https://github.com/saropa/saropa-log-capture/blob/v3.5.3/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v3.5.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-5-3)
 
 ### Fixed
 
@@ -3175,7 +3175,7 @@ Replay controls redesigned for a cleaner, less intrusive UX. [log](https://githu
 
 ## [3.5.2]
 
-[log](https://github.com/saropa/saropa-log-capture/blob/v3.5.2/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v3.5.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-5-2)
 
 ### Fixed
 
@@ -3193,7 +3193,7 @@ Replay controls redesigned for a cleaner, less intrusive UX. [log](https://githu
 
 ## [3.5.1]
 
-Replay controls now live in a compact floating vertical panel instead of a full-width horizontal bar. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.1/CHANGELOG.md)
+Replay controls now live in a compact floating vertical panel instead of a full-width horizontal bar. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-5-1)
 
 ### Added
 
@@ -3207,7 +3207,7 @@ Replay controls now live in a compact floating vertical panel instead of a full-
 
 ## [3.5.0]
 
-Track elapsed session time with T+ decorations in the log viewer, and get instant codebase context from project health scores and lint breakdowns in bug reports. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.0/CHANGELOG.md)
+Track elapsed session time with T+ decorations in the log viewer, and get instant codebase context from project health scores and lint breakdowns in bug reports. [log](https://github.com/saropa/saropa-log-capture/blob/v3.5.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-5-0)
 
 ### Added
 
@@ -3229,7 +3229,7 @@ Track elapsed session time with T+ decorations in the log viewer, and get instan
 
 ## [3.4.3]
 
-Auto-hide patterns let you permanently suppress matching log lines with a right-click, plus a management modal to review and remove patterns. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.3/CHANGELOG.md)
+Auto-hide patterns let you permanently suppress matching log lines with a right-click, plus a management modal to review and remove patterns. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-4-3)
 
 ### Added
 
@@ -3263,7 +3263,7 @@ Auto-hide patterns let you permanently suppress matching log lines with a right-
 
 ## [3.4.2]
 
-Tames the overflowing context menu by grouping copy and export actions into a submenu, and splits six files that exceeded the 300-line limit into focused modules. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.2/CHANGELOG.md)
+Tames the overflowing context menu by grouping copy and export actions into a submenu, and splits six files that exceeded the 300-line limit into focused modules. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-4-2)
 
 - **Viewer context menu: Copy & Export submenu.** The right-click menu was too long and could overflow the screen. Copy, Copy Line, Copy All, Copy All Decorated, Copy as snippet, Copy with source, Select All, and Export current view are now under a **Copy & Export** submenu; **Copy to Search** is in the same submenu after a separator. Behavior and visibility rules are unchanged; existing tests pass.
 
@@ -3275,7 +3275,7 @@ Tames the overflowing context menu by grouping copy and export actions into a su
 
 ## [3.4.1]
 
-[log](https://github.com/saropa/saropa-log-capture/blob/v3.4.1/CHANGELOG.md)
+[log](https://github.com/saropa/saropa-log-capture/blob/v3.4.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-4-1)
 
 ### Fixed
 
@@ -3285,7 +3285,7 @@ Tames the overflowing context menu by grouping copy and export actions into a su
 
 ## [3.4.0]
 
-In this version we add paginated Project Logs and Export Insights Summary; improve Crashlytics setup and Share Investigation (LAN, file links, Gist docs); introduce Explain with AI, Share Investigation (Gist/LAN/upload/shared folder), Build/CI API sources, and performance/crash-dump options; fix empty logs (replay and single-session fallback), session summary Open Log, CSP unsafe-inline, replay speeds and bar visibility, viewer in new window, and session list time display; and consolidate Marketplace URL config, viewer decorations, and correlations into the Session Timeline. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.0/CHANGELOG.md)
+In this version we add paginated Project Logs and Export Insights Summary; improve Crashlytics setup and Share Investigation (LAN, file links, Gist docs); introduce Explain with AI, Share Investigation (Gist/LAN/upload/shared folder), Build/CI API sources, and performance/crash-dump options; fix empty logs (replay and single-session fallback), session summary Open Log, CSP unsafe-inline, replay speeds and bar visibility, viewer in new window, and session list time display; and consolidate Marketplace URL config, viewer decorations, and correlations into the Session Timeline. [log](https://github.com/saropa/saropa-log-capture/blob/v3.4.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-4-0)
 
 ### Added
 
@@ -3375,7 +3375,7 @@ In this version we add paginated Project Logs and Export Insights Summary; impro
 
 ## [3.3.0]
 
-Auto-correlation across debug, HTTP, perf, and terminal in the Session Timeline; Git line history and commit links in session meta; and Investigation Mode Phase 3–4 (export/import, bug-report context, and UX polish). [log](https://github.com/saropa/saropa-log-capture/blob/v3.3.0/CHANGELOG.md)
+Auto-correlation across debug, HTTP, perf, and terminal in the Session Timeline; Git line history and commit links in session meta; and Investigation Mode Phase 3–4 (export/import, bug-report context, and UX polish). [log](https://github.com/saropa/saropa-log-capture/blob/v3.3.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-3-0)
 
 ### Added
 
@@ -3391,7 +3391,7 @@ Auto-correlation across debug, HTTP, perf, and terminal in the Session Timeline;
 
 ## [3.2.1]
 
-Fixes empty log file when Flutter/Dart child session starts before parent so a single file captures all debug output. [log](https://github.com/saropa/saropa-log-capture/blob/v3.2.1/CHANGELOG.md)
+Fixes empty log file when Flutter/Dart child session starts before parent so a single file captures all debug output. [log](https://github.com/saropa/saropa-log-capture/blob/v3.2.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-2-1)
 
 ### Fixed
 
@@ -3401,7 +3401,7 @@ Fixes empty log file when Flutter/Dart child session starts before parent so a s
 
 ## [3.2.0]
 
-Investigation Mode Phase 2 (cross-source search), Cursor IDE compatibility warning, empty state watermark, file info panel, and empty-line decoration fix. [log](https://github.com/saropa/saropa-log-capture/blob/v3.2.0/CHANGELOG.md)
+Investigation Mode Phase 2 (cross-source search), Cursor IDE compatibility warning, empty state watermark, file info panel, and empty-line decoration fix. [log](https://github.com/saropa/saropa-log-capture/blob/v3.2.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-2-0)
 
 ### Added
 
@@ -3428,7 +3428,7 @@ Investigation Mode Phase 2 (cross-source search), Cursor IDE compatibility warni
 
 ## [3.1.3]
 
-Modularized six oversized files, fixed replay bar when log is empty, and aligned @types/vscode with engine for packaging. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.3/CHANGELOG.md)
+Modularized six oversized files, fixed replay bar when log is empty, and aligned @types/vscode with engine for packaging. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-1-3)
 
 ### Fixed
 
@@ -3444,7 +3444,7 @@ Modularized six oversized files, fixed replay bar when log is empty, and aligned
 
 ## [3.1.2]
 
-Enables Cursor IDE compatibility by lowering the VS Code engine requirement to 1.105.0. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.2/CHANGELOG.md)
+Enables Cursor IDE compatibility by lowering the VS Code engine requirement to 1.105.0. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-1-2)
 
 ### Changed
 
@@ -3454,7 +3454,7 @@ Enables Cursor IDE compatibility by lowering the VS Code engine requirement to 1
 
 ## [3.1.1]
 
-Failed release (reverted) — the engine change was incorrectly applied and had to be redone in 3.1.2. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.1/CHANGELOG.md)
+Failed release (reverted) — the engine change was incorrectly applied and had to be redone in 3.1.2. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-1-1)
 
 
 ~~### Changed~~
@@ -3465,7 +3465,7 @@ Failed release (reverted) — the engine change was incorrectly applied and had 
 
 ## [3.1.0]
 
-Major feature release: unified timeline view correlates all log sources on one time axis, context popovers show related data around any log line, and you can now hide/unhide lines manually. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.0/CHANGELOG.md)
+Major feature release: unified timeline view correlates all log sources on one time axis, context popovers show related data around any log line, and you can now hide/unhide lines manually. [log](https://github.com/saropa/saropa-log-capture/blob/v3.1.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-1-0)
 
 ### Added
 
@@ -3495,7 +3495,7 @@ Major feature release: unified timeline view correlates all log sources on one t
 
 ## [3.0.6]
 
-Exposes a public API so other VS Code extensions can subscribe to log events and inject lines, plus reduces VS Code window spawns during publish. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.6/CHANGELOG.md)
+Exposes a public API so other VS Code extensions can subscribe to log events and inject lines, plus reduces VS Code window spawns during publish. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.6/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-6)
 
 ### Added
 
@@ -3511,7 +3511,7 @@ Exposes a public API so other VS Code extensions can subscribe to log events and
 
 ## [3.0.5]
 
-Streamlines the session UI — metadata moves to a tooltip, the replay bar tucks behind an icon, and severity connectors fade back so the dots stand out. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.5/CHANGELOG.md)
+Streamlines the session UI — metadata moves to a tooltip, the replay bar tucks behind an icon, and severity connectors fade back so the dots stand out. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.5/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-5)
 
 ### Added
 
@@ -3543,7 +3543,7 @@ Streamlines the session UI — metadata moves to a tooltip, the replay bar tucks
 
 ## [3.0.4]
 
-Fixes multi-line severity inheritance and localized strings showing raw keys, adds scroll-to-top and find-in-files sorting, and improves Project Logs list performance. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.4/CHANGELOG.md)
+Fixes multi-line severity inheritance and localized strings showing raw keys, adds scroll-to-top and find-in-files sorting, and improves Project Logs list performance. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-4)
 
 ### Fixed
 
@@ -3587,13 +3587,13 @@ Fixes multi-line severity inheritance and localized strings showing raw keys, ad
 
 ## [3.0.3]
 
-Automated release to publish accumulated fixes; no user-facing changes beyond what shipped in 3.0.2. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.3/CHANGELOG.md)
+Automated release to publish accumulated fixes; no user-facing changes beyond what shipped in 3.0.2. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-3)
 
 ---
 
 ## [3.0.2]
 
-In this release we add eight new integration adapters (performance, terminal, WSL, security, and more), one-click export to Grafana Loki, session replay with timing, and full support for remote workspaces (SSH, WSL, Dev Containers). [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.2/CHANGELOG.md)
+In this release we add eight new integration adapters (performance, terminal, WSL, security, and more), one-click export to Grafana Loki, session replay with timing, and full support for remote workspaces (SSH, WSL, Dev Containers). [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-2)
 
 ### Added
 
@@ -3617,7 +3617,7 @@ In this release we add eight new integration adapters (performance, terminal, WS
 
 ## [3.0.1]
 
-Fixes integration config losing user value `0`, adds deep link and split-rule hardening. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.1/CHANGELOG.md)
+Fixes integration config losing user value `0`, adds deep link and split-rule hardening. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-1)
 
 ### Fixed
 
@@ -3634,7 +3634,7 @@ Fixes integration config losing user value `0`, adds deep link and split-rule ha
 
 ## [3.0.0]
 
-In this release we add tail mode for live file watching, .slc session bundle export/import, a configurable viewer line cap, session date filter, copy-as-snippet for GitHub/GitLab, and accessibility improvements, plus a lot of refactoring under the hood. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.0/CHANGELOG.md)
+In this release we add tail mode for live file watching, .slc session bundle export/import, a configurable viewer line cap, session date filter, copy-as-snippet for GitHub/GitLab, and accessibility improvements, plus a lot of refactoring under the hood. [log](https://github.com/saropa/saropa-log-capture/blob/v3.0.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/3.x/#v3-0-0)
 
 ### Added
 
