@@ -78,3 +78,24 @@ test('parseDiagnostic drops a fix that lacks kind/title', () => {
   assert.ok(d);
   assert.strictEqual(d.fix, undefined);
 });
+
+test('parseEnvelope keeps a Saropa Translate i18n diagnostic', () => {
+  const translateDiagnostic = {
+    id: 'translate:placeholder-missing:lib/l10n/app_de.arb:welcome',
+    source: 'translate',
+    severity: 'error',
+    category: 'i18n',
+    title: 'German translation drops the {name} placeholder',
+    location: { file: 'lib/l10n/app_de.arb', line: 12 },
+    fix: { kind: 'command', title: 'Open in Saropa Translate', command: 'saropaTranslate.openFinding', args: [{ key: 'welcome', locale: 'de' }] },
+  };
+  const env = parseEnvelope(envelopeText({
+    producer: { name: 'saropa_translate', version: '0.1.0' },
+    diagnostics: [translateDiagnostic],
+  }));
+  assert.ok(env);
+  assert.strictEqual(env.diagnostics.length, 1);
+  assert.strictEqual(env.diagnostics[0].source, 'translate');
+  assert.strictEqual(env.diagnostics[0].category, 'i18n');
+  assert.strictEqual(env.diagnostics[0].fix?.command, 'saropaTranslate.openFinding');
+});

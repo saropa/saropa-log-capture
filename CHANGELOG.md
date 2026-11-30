@@ -25,6 +25,16 @@ cspell:disable
 
 ---
 
+## [Unreleased]
+
+Saropa Capture now understands problem reports from Saropa Translate, the newest Saropa tool.
+
+### Added
+
+- Problems that Saropa Translate leaves for the other Saropa tools (missing placeholders, broken plurals, hand-edited translations) are now read instead of being ignored
+
+---
+
 ## [9.9.0]
 
 A friendly one-time nudge to leave a rating on the Marketplace, with options to put it off or never see it again. [log](https://github.com/saropa/saropa-log-capture/blob/v9.9.0/CHANGELOG.md)
