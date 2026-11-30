@@ -4,6 +4,73 @@ This archive is for older versions of Saropa Log Capture. For current changes se
 
 ---
 
+## [9.3.6]
+
+Non-english language translations have been upgraded to a higher-quality offline engine. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.6/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-6)
+
+### Internal
+
+**l10n pipeline**
+
+- Translation engine switched from NLLB/Google to Qwen 3 via Ollama (offline, GPU-aware model ladder, no external API fallback)
+- Brand shielding uses XBQ…VKZ sentinel tokens (8-char opaque codes) instead of angle-bracket placeholders
+- NLLB and Google translations reclassified as low quality in provenance; Qwen and manual are high quality
+- Quality audit similarity scoring uses character bigrams for CJK locales (ja, ko, zh) instead of word bags, which produced meaningless scores for scripts without word boundaries
+- `--prompt-preview` flag prints Qwen prompts to stderr without calling Ollama
+- Round-trip quality audit (menu option 7): samples translations, reverse-translates via Qwen, flags low-similarity divergences
+- Stale Google/NLLB references replaced with engine-agnostic wording across pipeline modules
+- Sentinel format comment corrected from "7 chars" to "8 chars"
+- Dead imports removed from quality audit module
+
+---
+
+## [9.3.5]
+
+Flow map replays now show a floating screenshot of each screen as they step through, and crash detection no longer misses gesture exceptions. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.5/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-5)
+
+### Added
+
+- Flow map: during a replay, screens with a captured screenshot show a floating preview of what the user saw at that step
+
+### Fixed
+
+- Flow map: gesture exceptions ("Exception caught by gesture", no "library" suffix) are now detected as crashes
+- Flow map: replay centering is now zoom-proof, and Escape closes the node-detail popup before stopping a running replay
+
+---
+
+## [9.3.4]
+
+The Flow map gets a major upgrade with session replays, custom breadcrumb mapping, integrated screenshot previews, and theme support, plus a fresh status bar look with quick-action menus.  [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.4/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-4)
+
+### Added
+
+- Flow map: new settings `saropaLogCapture.flowMap.customBreadcrumbs` and `saropaLogCapture.flowMap.customIssues` let any project map its own log lines to screens, actions, and issues without code changes
+- Flow map: a Screenshots section shows the captures taken during the session, each joined to the screen that was active and clickable to jump to its log line
+- Flow map: a Replay button steps through the session walk, highlighting each screen in visit order
+
+### Changed
+
+- Status bar capture toggle: replaced the bare dot icon with "SLC" text label for discoverability; shows active session count as a badge (e.g. "SLC (2)"); hovering now shows a menu tooltip with command links — toggle capture, open viewer, pause/resume, stop (when a session is active), open settings, and view changelog
+- Flow map: the legend line under the Flow heading is now an info icon whose tooltip shows the legend on hover or focus
+- Flow map: diagram arrows now label the time spent on a screen before that specific transition, instead of the screen's total time across all visits
+- Flow map: repeated warnings keep one issue row per category but now show how often they fired (e.g. "×47")
+- Flow map: the diagram now follows the editor color theme (light themes included) — node, edge, and badge colors come from the design tokens instead of fixed dark-only colors
+- Flow map: the visit-count badge only appears on screens visited more than once; multiple return arrows fan out instead of drawing on top of each other; long titles and detail lines truncate to their own font's fit
+- Flow map: report section titles, table headers, session-info labels, and tooltips are now translatable
+
+### Fixed
+
+- Flow map: a crash without its own widget report no longer claims the next crash's widget and source anchor
+- Flow map: a crash that fires between two visits to the same screen now anchors to the screen actually open at that moment
+- Flow map: custom patterns skip lines over 500 characters, bounding worst-case regex backtracking from user-supplied patterns
+- Flow map: the worst slow query now keeps its real time — it sorts chronologically in the Issue Report and badges the screen that was active, instead of floating to the top with no clock
+- Flow map: every unhandled exception in a log is now detected and drawn (previously only the first); each crash edge anchors to the screen active at its own moment
+- Flow map: returning to a screen that appears twice in the open-navigation stack no longer closes every surface between the two visits
+- Flow map: a mid-log hot restart ("App Startup") now resets the walk to the launch node and is counted in Session info, so repeated Home entries after restarts no longer read as user taps
+
+---
+
 ## [9.3.3]
 
 Automatic screenshots now capture your Flutter app the exact moment an error strikes, and signal reports received a massive visual upgrade with new arc gauges, badges, and cleaner layouts. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-3)

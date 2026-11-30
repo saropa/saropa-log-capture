@@ -1,81 +1,76 @@
 /**
- * One-time "please rate" toast after enough activations to form an opinion. Follows the
- * same `globalState`-gated, fire-and-forget, never-throws contract as the other notice
- * modules (nls-coverage-notice, screenshot-dedup-default-notice).
- *
- * Three outcomes:
- *  - "Rate" → opens the Marketplace review page, permanently suppresses.
- *  - "Not now" → resets the activation counter; the prompt returns after another cycle.
- *  - "Don't Ask Again" → permanently suppresses without opening anything.
+ * One-time "please rate" toast. Shown once per install, never again.
+ * Follows the fire-and-forget, never-throws contract of the other notice modules.
  */
 
 import * as vscode from 'vscode';
 import { t } from '../../l10n';
 import { logExtensionInfo } from '../misc/extension-logger';
-import {
-    type RateOutcome,
-    describeRateDecision,
-    shouldPromptForRating,
-} from './rate-notice-helpers';
 
-/** Activation counter — incremented every time the extension activates. */
-const ACTIVATION_COUNT_KEY = 'slc.rateActivationCount';
+/** Set true before the toast is shown; never cleared. */
+const SHOWN_KEY = 'slc.rate.shown';
 
-/** Permanent outcome once the user rates or permanently dismisses. */
-const RATE_OUTCOME_KEY = 'slc.rateOutcome';
+/** Legacy outcome key from v9.9.0; if set, the user already interacted with the old prompt. */
+const LEGACY_OUTCOME_KEY = 'slc.rateOutcome';
 
-/** Full VS Code Marketplace review URL for Saropa Capture. */
+/** Legacy activation counter from v9.9.0; cleared during migration. */
+const LEGACY_COUNT_KEY = 'slc.rateActivationCount';
+
+/** VS Code Marketplace review URL (publisher.extensionName from package.json). */
 const MARKETPLACE_REVIEW_URL =
     'https://marketplace.visualstudio.com/items?itemName=saropa.saropa-log-capture&ssr=false#review-details';
 
+/** Open VSX review URL. */
+const OPEN_VSX_REVIEW_URL =
+    'https://open-vsx.org/extension/saropa/saropa-log-capture/reviews';
+
 /**
- * Increment the activation counter and maybe show the rating prompt. Safe to call on
- * every activation: returns immediately when permanently resolved or below threshold.
- * Never throws — activation must not be blocked.
+ * Show the rating prompt exactly once. Safe to call on every activation —
+ * returns immediately after the first showing. Never throws.
  */
-export function maybePromptForRating(context: vscode.ExtensionContext): void {
+export function maybeShowRatePrompt(context: vscode.ExtensionContext): void {
     try {
-        const outcome = context.globalState.get<RateOutcome>(RATE_OUTCOME_KEY);
-        const count = (context.globalState.get<number>(ACTIVATION_COUNT_KEY) ?? 0) + 1;
+        // Already shown in a previous activation — nothing to do.
+        if (context.globalState.get<boolean>(SHOWN_KEY)) { return; }
 
-        // Always persist the incremented counter (even when permanently resolved — cheap,
-        // and keeps the log line accurate if the outcome key is ever cleared for debugging).
-        void context.globalState.update(ACTIVATION_COUNT_KEY, count);
+        // Migrate: users who already saw or dismissed the old v9.9.0 prompt.
+        const legacy = context.globalState.get<string>(LEGACY_OUTCOME_KEY);
+        if (legacy === 'rated' || legacy === 'dismissed') {
+            // Mark shown so this branch never runs again, then clean up the old keys.
+            void context.globalState.update(SHOWN_KEY, true);
+            void context.globalState.update(LEGACY_OUTCOME_KEY, undefined);
+            void context.globalState.update(LEGACY_COUNT_KEY, undefined);
+            return;
+        }
 
-        const show = shouldPromptForRating(count, outcome);
-        const reason = describeRateDecision(count, outcome, show);
+        // Set the flag BEFORE showing, so closing the toast without clicking
+        // a button still counts — the user saw it, it never comes back.
+        void context.globalState.update(SHOWN_KEY, true);
 
-        logExtensionInfo('rate', `activations=${count} outcome=${outcome ?? '(none)'} prompt=${show ? 'SHOWN' : 'hidden'} reason=${reason}`);
+        const marketplaceLabel = t('rate.action.rateMarketplace');
+        const openVsxLabel = t('rate.action.rateOpenVsx');
 
-        if (!show) { return; }
-
-        // The three button labels — localized via t().
-        const rateLabel = t('rate.action.rate');
-        const laterLabel = t('learning.notNow');
-        const neverLabel = t('action.dontAskAgain');
+        logExtensionInfo('rate', 'showing one-time rating prompt');
 
         void vscode.window.showInformationMessage(
             t('rate.prompt'),
-            rateLabel,
-            laterLabel,
-            neverLabel,
-        ).then(choice => {
-            if (choice === rateLabel) {
-                // Open the Marketplace review page and mark as permanently resolved.
-                void vscode.env.openExternal(vscode.Uri.parse(MARKETPLACE_REVIEW_URL));
-                void context.globalState.update(RATE_OUTCOME_KEY, 'rated' satisfies RateOutcome);
-                logExtensionInfo('rate', 'user chose to rate — opened Marketplace');
-            } else if (choice === neverLabel) {
-                // Permanently suppress without opening anything.
-                void context.globalState.update(RATE_OUTCOME_KEY, 'dismissed' satisfies RateOutcome);
-                logExtensionInfo('rate', 'user chose not to be asked again');
-            } else {
-                // "Not now" or dismissed the toast — reset counter for another cycle.
-                void context.globalState.update(ACTIVATION_COUNT_KEY, 0);
-                logExtensionInfo('rate', 'user deferred — counter reset, will ask again later');
-            }
-        });
+            marketplaceLabel,
+            openVsxLabel,
+        ).then(
+            choice => {
+                // Open whichever review page the user chose (or do nothing on dismiss).
+                if (choice === marketplaceLabel) {
+                    void vscode.env.openExternal(vscode.Uri.parse(MARKETPLACE_REVIEW_URL));
+                    logExtensionInfo('rate', 'user chose Marketplace');
+                } else if (choice === openVsxLabel) {
+                    void vscode.env.openExternal(vscode.Uri.parse(OPEN_VSX_REVIEW_URL));
+                    logExtensionInfo('rate', 'user chose Open VSX');
+                }
+            },
+            // Thenable has no .catch(); release gracefully if the host rejects.
+            () => { logExtensionInfo('rate', 'prompt rejected by host'); },
+        );
     } catch {
-        // Never block activation. Swallow silently — the prompt is non-critical.
+        // Non-critical: swallow so activation is never blocked.
     }
 }
