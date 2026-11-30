@@ -14,9 +14,9 @@ All notable changes to Saropa Log Capture will be documented in this file.
 
     The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-    **Overview** — Each release (and [Unreleased]) opens with one plain-language line for humans—user-facing only, casual wording—then end it with: [log](https://saropa.com/developers/saropa-log-capture/changelog/#vX-Y-Z) substituting X.Y.Z (dots become hyphens in the anchor).
+    **Overview** — Each release (and [Unreleased]) opens with one plain-language line for humans—user-facing only, casual wording—then end it with: [log](https://github.com/saropa/saropa-log-capture/blob/vX.Y.Z/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#vX-Y-Z) substituting X.Y.Z (dots become hyphens in the anchor).
 
-    **Tagged changelog** — Published versions use git tag **`vx.y.z`**.
+    **Tagged changelog** — Published versions use git tag **`vx.y.z`**; compare to [current `main`](https://github.com/saropa/saropa-log-capture/blob/main/CHANGELOG.md).
 
     **Published version**: See field "version": "x.y.z" in [package.json](./package.json)
 
@@ -29,7 +29,7 @@ cspell:disable
 
 ## [9.10.0]
 
-Saropa Capture now understands problem reports from Saropa Translate, the newest Saropa tool. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-10-0)
+Problem reports from Saropa Translate are now recognized, host notifications speak the user's language instead of hard-coded English, and nine translation-pipeline bugs are fixed. [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-10-0)
 
 ### Added
 
@@ -40,7 +40,6 @@ Saropa Capture now understands problem reports from Saropa Translate, the newest
 - All host notifications (error, warning, info messages) now go through the localization pipeline instead of being hard-coded English
 - Localization guide updated to describe the current Qwen/Ollama translation pipeline (was still describing the removed NLLB/Google pipeline)
 - Added saropa.com backlinks to every release entry in CHANGELOG and archive, plus a "Full Release History" header link, to signal the canonical source for search engines
-- Changelog `[log]` links now point to saropa.com instead of GitHub blob URLs; the publish script generates the new format and migrates legacy entries on stamp
 - Added `"homepage"` to package.json pointing to saropa.com/developers/
 
 ### Fixed
@@ -66,7 +65,7 @@ Saropa Capture now understands problem reports from Saropa Translate, the newest
 
 ## [9.9.0]
 
-A friendly one-time nudge to leave a rating on the Marketplace, with options to put it off or never see it again. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-9-0)
+A friendly one-time nudge to leave a rating on the Marketplace, with options to put it off or never see it again. [log](https://github.com/saropa/saropa-log-capture/blob/v9.9.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-9-0)
 
 ### Added
 
@@ -76,7 +75,7 @@ A friendly one-time nudge to leave a rating on the Marketplace, with options to 
 
 ## [9.8.3]
 
-Removed a false "previous extension is still installed" warning that appeared on every startup. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-3)
+Removed a false "previous extension is still installed" warning that appeared on every startup. [log](https://github.com/saropa/saropa-log-capture/blob/v9.8.3/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-3)
 
 ### Fixed
 
@@ -86,7 +85,7 @@ Removed a false "previous extension is still installed" warning that appeared on
 
 ## [9.8.2]
 
-More accurate translations of technical terms like "signal", "marker", and "capture" in non-English languages. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-2)
+More accurate translations of technical terms like "signal", "marker", and "capture" in non-English languages. [log](https://github.com/saropa/saropa-log-capture/blob/v9.8.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-2)
 
 ### Fixed
 
@@ -98,7 +97,7 @@ More accurate translations of technical terms like "signal", "marker", and "capt
 
 ## [9.8.1]
 
-Packaging fix for the Saropa Capture rename. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-1)
+Packaging fix for the Saropa Capture rename. [log](https://github.com/saropa/saropa-log-capture/blob/v9.8.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-1)
 
 ### Fixed
 
@@ -112,7 +111,7 @@ Packaging fix for the Saropa Capture rename. [log](https://saropa.com/developers
 
 ## [9.8.0]
 
-Saropa Log Capture is now Saropa Capture. Your existing settings and keybindings keep working. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-0)
+Saropa Log Capture is now Saropa Capture. Your existing settings and keybindings keep working. [log](https://github.com/saropa/saropa-log-capture/blob/v9.8.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-8-0)
 
 ### Changed
 
@@ -135,7 +134,7 @@ Saropa Log Capture is now Saropa Capture. Your existing settings and keybindings
 
 ## [9.7.0]
 
-Closed four security scanner findings — two dependency vulnerabilities and two defensive regex fixes. No user-facing behavior change. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-7-0)
+Closed four security scanner findings — two dependency vulnerabilities and two defensive regex fixes. No user-facing behavior change. [log](https://github.com/saropa/saropa-log-capture/blob/v9.7.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-7-0)
 
 ### Security
 
@@ -147,7 +146,7 @@ Closed four security scanner findings — two dependency vulnerabilities and two
 
 ## [9.6.0]
 
-"Open Log" from an error notification, and the log position screenshots are pinned to, now land on the right line even while the app is logging heavily. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-6-0)
+"Open Log" from an error notification, and the log position screenshots are pinned to, now land on the right line even while the app is logging heavily. [log](https://github.com/saropa/saropa-log-capture/blob/v9.6.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-6-0)
 
 ### Changed
 
@@ -175,7 +174,7 @@ Closed four security scanner findings — two dependency vulnerabilities and two
 
 ## [9.5.0]
 
-A sibling extension can now bracket a command run with two log markers and ask what errors, warnings, or performance signals changed in between. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-5-0)
+A sibling extension can now bracket a command run with two log markers and ask what errors, warnings, or performance signals changed in between. [log](https://github.com/saropa/saropa-log-capture/blob/v9.5.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-5-0)
 
 ### Added
 
@@ -199,7 +198,7 @@ A sibling extension can now bracket a command run with two log markers and ask w
 
 ## [9.4.2]
 
-New compile gates for safer defaults and publish pipeline now runs unattended. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-2)
+New compile gates for safer defaults and publish pipeline now runs unattended. [log](https://github.com/saropa/saropa-log-capture/blob/v9.4.2/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-2)
 
 ### Changed
 
@@ -216,7 +215,7 @@ New compile gates for safer defaults and publish pipeline now runs unattended. [
 
 ## [9.4.1]
 
-Fixed packaging failure and added a compile gate to prevent it recurring. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-1)
+Fixed packaging failure and added a compile gate to prevent it recurring. [log](https://github.com/saropa/saropa-log-capture/blob/v9.4.1/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-1)
 
 ### Internal
 
@@ -229,7 +228,7 @@ Fixed packaging failure and added a compile gate to prevent it recurring. [log](
 
 ## [9.4.0]
 
-Massive stability and security sweep — dozens of long-standing bugs squashed, secret redaction hardened, dead features cleaned out, and multi-panel viewer support added. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-0)
+Massive stability and security sweep — dozens of long-standing bugs squashed, secret redaction hardened, dead features cleaned out, and multi-panel viewer support added. [log](https://github.com/saropa/saropa-log-capture/blob/v9.4.0/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-4-0)
 
 ### Security
 
@@ -328,7 +327,7 @@ Massive stability and security sweep — dozens of long-standing bugs squashed, 
 
 ## [9.3.12]
 
-Copying an error or warning block from the log viewer now reports the line numbers it's actually at, and pulls in a bit of surrounding context. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-12)
+Copying an error or warning block from the log viewer now reports the line numbers it's actually at, and pulls in a bit of surrounding context. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.12/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-12)
 
 ### Fixed
 
@@ -342,7 +341,7 @@ Copying an error or warning block from the log viewer now reports the line numbe
 
 ## [9.3.11]
 
-Three flow-map regressions from 9.3.10 are fixed: diagram zoom (wheel and every toolbar button) stopped responding, the screenshot lightbox's zoom still jumped, and screenshots could attach to the wrong screen. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-11)
+Three flow-map regressions from 9.3.10 are fixed: diagram zoom (wheel and every toolbar button) stopped responding, the screenshot lightbox's zoom still jumped, and screenshots could attach to the wrong screen. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.11/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-11)
 
 ### Fixed
 
@@ -364,7 +363,7 @@ Three flow-map regressions from 9.3.10 are fixed: diagram zoom (wheel and every 
 
 ## [9.3.10]
 
-Flow map diagrams can now be rearranged by hand or laid out along a time axis, exported as a standalone SVG, and screenshots turn up wherever a moment is listed; the screenshot lightbox got a working zoom and prev/next buttons. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-10)
+Flow map diagrams can now be rearranged by hand or laid out along a time axis, exported as a standalone SVG, and screenshots turn up wherever a moment is listed; the screenshot lightbox got a working zoom and prev/next buttons. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.10/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-10)
 
 ### Added
 
@@ -401,7 +400,7 @@ Flow map diagrams can now be rearranged by hand or laid out along a time axis, e
 
 ## [9.3.9]
 
-Introduces a new Diagnose Screenshot Capture command, smart near-duplicate screenshot filtering, side-by-side screen comparisons in the flow map lightbox, and major performance fixes that keep reports lightweight. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-9)
+Introduces a new Diagnose Screenshot Capture command, smart near-duplicate screenshot filtering, side-by-side screen comparisons in the flow map lightbox, and major performance fixes that keep reports lightweight. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.9/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-9)
 
 ### Added
 
@@ -444,7 +443,7 @@ Introduces a new Diagnose Screenshot Capture command, smart near-duplicate scree
 
 ## [9.3.8]
 
-Introduces quality-of-life improvements to the Logs panel by collapsing older logs and simplifying severity counts to reduce visual clutter. Trouble Mode also gains an auto-activation setting, customizable severity filters, and a new quick-jump button to locate initial errors faster. The flow map now reads like a storyboard — captured screenshots appear on the diagram cards themselves, and any screenshot opens full size in a lightbox. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-8)
+Introduces quality-of-life improvements to the Logs panel by collapsing older logs and simplifying severity counts to reduce visual clutter. Trouble Mode also gains an auto-activation setting, customizable severity filters, and a new quick-jump button to locate initial errors faster. The flow map now reads like a storyboard — captured screenshots appear on the diagram cards themselves, and any screenshot opens full size in a lightbox. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.8/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-8)
 
 ### Added
 
@@ -487,7 +486,7 @@ Introduces quality-of-life improvements to the Logs panel by collapsing older lo
 
 ## [9.3.7]
 
-Flutter profile mode now captures screenshots on crash, alongside inline log image references, on-demand capture tools, diagnostic self-tests, and smart flow map breadcrumb suggestions. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-7)
+Flutter profile mode now captures screenshots on crash, alongside inline log image references, on-demand capture tools, diagnostic self-tests, and smart flow map breadcrumb suggestions. [log](https://github.com/saropa/saropa-log-capture/blob/v9.3.7/CHANGELOG.md) · [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-7)
 
 ### Added
 
@@ -517,72 +516,6 @@ Flutter profile mode now captures screenshots on crash, alongside inline log ima
 
 ---
 
-## [9.3.6]
+## [Historical Changes]
 
-Non-english language translations have been upgraded to a higher-quality offline engine. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-6)
-
-### Internal
-
-**l10n pipeline**
-
-- Translation engine switched from NLLB/Google to Qwen 3 via Ollama (offline, GPU-aware model ladder, no external API fallback)
-- Brand shielding uses XBQ…VKZ sentinel tokens (8-char opaque codes) instead of angle-bracket placeholders
-- NLLB and Google translations reclassified as low quality in provenance; Qwen and manual are high quality
-- Quality audit similarity scoring uses character bigrams for CJK locales (ja, ko, zh) instead of word bags, which produced meaningless scores for scripts without word boundaries
-- `--prompt-preview` flag prints Qwen prompts to stderr without calling Ollama
-- Round-trip quality audit (menu option 7): samples translations, reverse-translates via Qwen, flags low-similarity divergences
-- Stale Google/NLLB references replaced with engine-agnostic wording across pipeline modules
-- Sentinel format comment corrected from "7 chars" to "8 chars"
-- Dead imports removed from quality audit module
-
----
-
-## [9.3.5]
-
-Flow map replays now show a floating screenshot of each screen as they step through, and crash detection no longer misses gesture exceptions. [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-5)
-
-### Added
-
-- Flow map: during a replay, screens with a captured screenshot show a floating preview of what the user saw at that step
-
-### Fixed
-
-- Flow map: gesture exceptions ("Exception caught by gesture", no "library" suffix) are now detected as crashes
-- Flow map: replay centering is now zoom-proof, and Escape closes the node-detail popup before stopping a running replay
-
----
-
-## [9.3.4]
-
-The Flow map gets a major upgrade with session replays, custom breadcrumb mapping, integrated screenshot previews, and theme support, plus a fresh status bar look with quick-action menus.  [log](https://saropa.com/developers/saropa-log-capture/changelog/#v9-3-4)
-
-### Added
-
-- Flow map: new settings `saropaLogCapture.flowMap.customBreadcrumbs` and `saropaLogCapture.flowMap.customIssues` let any project map its own log lines to screens, actions, and issues without code changes
-- Flow map: a Screenshots section shows the captures taken during the session, each joined to the screen that was active and clickable to jump to its log line
-- Flow map: a Replay button steps through the session walk, highlighting each screen in visit order
-
-### Changed
-
-- Status bar capture toggle: replaced the bare dot icon with "SLC" text label for discoverability; shows active session count as a badge (e.g. "SLC (2)"); hovering now shows a menu tooltip with command links — toggle capture, open viewer, pause/resume, stop (when a session is active), open settings, and view changelog
-- Flow map: the legend line under the Flow heading is now an info icon whose tooltip shows the legend on hover or focus
-- Flow map: diagram arrows now label the time spent on a screen before that specific transition, instead of the screen's total time across all visits
-- Flow map: repeated warnings keep one issue row per category but now show how often they fired (e.g. "×47")
-- Flow map: the diagram now follows the editor color theme (light themes included) — node, edge, and badge colors come from the design tokens instead of fixed dark-only colors
-- Flow map: the visit-count badge only appears on screens visited more than once; multiple return arrows fan out instead of drawing on top of each other; long titles and detail lines truncate to their own font's fit
-- Flow map: report section titles, table headers, session-info labels, and tooltips are now translatable
-
-### Fixed
-
-- Flow map: a crash without its own widget report no longer claims the next crash's widget and source anchor
-- Flow map: a crash that fires between two visits to the same screen now anchors to the screen actually open at that moment
-- Flow map: custom patterns skip lines over 500 characters, bounding worst-case regex backtracking from user-supplied patterns
-- Flow map: the worst slow query now keeps its real time — it sorts chronologically in the Issue Report and badges the screen that was active, instead of floating to the top with no clock
-- Flow map: every unhandled exception in a log is now detected and drawn (previously only the first); each crash edge anchors to the screen active at its own moment
-- Flow map: returning to a screen that appears twice in the open-navigation stack no longer closes every surface between the two visits
-- Flow map: a mid-log hot restart ("App Startup") now resets the walk to the launch node and is counted in Session info, so repeated Home entries after restarts no longer read as user taps
-
----
-
-### 
-For older versions see [CHANGELOG_ARCHIVE.md](./CHANGELOG_ARCHIVE.md).
+For all older versions see [CHANGELOG_ARCHIVE.md](./CHANGELOG_ARCHIVE.md).
