@@ -18,10 +18,10 @@ import {
   isReadableSchema,
 } from './saropa-diagnostic-envelope';
 
-const SOURCES: ReadonlySet<string> = new Set<DiagnosticSource>(['lints', 'advisor', 'log-capture']);
+const SOURCES: ReadonlySet<string> = new Set<DiagnosticSource>(['lints', 'advisor', 'log-capture', 'translate']);
 const SEVERITIES: ReadonlySet<string> = new Set<DiagnosticSeverity>(['error', 'warning', 'info']);
 const CATEGORIES: ReadonlySet<string> = new Set<DiagnosticCategory>([
-  'drift', 'security', 'performance', 'crash', 'schema', 'data', 'a11y', 'other',
+  'drift', 'security', 'performance', 'crash', 'schema', 'data', 'a11y', 'i18n', 'other',
 ]);
 
 function isObject(value: unknown): value is Record<string, unknown> {

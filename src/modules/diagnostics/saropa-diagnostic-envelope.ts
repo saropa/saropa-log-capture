@@ -17,8 +17,11 @@
  * workspace-relative (never an absolute home path like `C:\Users\<name>\…`).
  */
 
-/** Producer tag — which of the three suite tools emitted a diagnostic. */
-export type DiagnosticSource = 'lints' | 'advisor' | 'log-capture';
+/**
+ * Producer tag — which suite tool emitted a diagnostic. `translate` (Saropa Translate:
+ * translation catalogs) joined the canonical schema additively on 2026-11-30.
+ */
+export type DiagnosticSource = 'lints' | 'advisor' | 'log-capture' | 'translate';
 
 /**
  * Severity triple shared suite-wide (the set Saropa Lints standardized on).
@@ -27,7 +30,10 @@ export type DiagnosticSource = 'lints' | 'advisor' | 'log-capture';
  */
 export type DiagnosticSeverity = 'error' | 'warning' | 'info';
 
-/** Problem domain. `drift` = Drift/SQLite data or schema; the rest are self-describing. */
+/**
+ * Problem domain. `drift` = Drift/SQLite data or schema; `i18n` = translations and strings
+ * that belong in a catalog (added with `translate`); the rest are self-describing.
+ */
 export type DiagnosticCategory =
   | 'drift'
   | 'security'
@@ -36,6 +42,7 @@ export type DiagnosticCategory =
   | 'schema'
   | 'data'
   | 'a11y'
+  | 'i18n'
   | 'other';
 
 /** How a `fix` action is carried out. */
@@ -132,6 +139,7 @@ export const ENVELOPE_FILENAMES: Readonly<Record<DiagnosticSource, string>> = {
   'lints': 'lints.json',
   'advisor': 'advisor.json',
   'log-capture': 'log-capture.json',
+  'translate': 'translate.json',
 };
 
 /**
