@@ -28,11 +28,11 @@ _VERSIONED_UNRELEASED_RE = re.compile(
 # First release heading: ## [x.y.z]
 _FIRST_RELEASE_HEADING_RE = re.compile(r'^##\s*\[\d+\.\d+\.\d+\]', re.MULTILINE)
 
-# The "log" link that closes every release intro line (see CHANGELOG.md
-# maintenance notes). Points to the saropa.com changelog with a version
-# anchor (dots become hyphens: 9.8.3 -> #v9-8-3).
+# The "saropa.com" link that closes every release intro line (see
+# CHANGELOG.md maintenance notes). Points to the saropa.com changelog
+# with a version anchor (dots become hyphens: 9.8.3 -> #v9-8-3).
 _LOG_LINK_RE = re.compile(
-    r'log\]\(https://saropa\.com/developers/saropa-log-capture/'
+    r'saropa\.com\]\(https://saropa\.com/developers/saropa-log-capture/'
     r'changelog/(?:\d+\.x/)?#v\d+-\d+-\d+\)'
 )
 
@@ -255,7 +255,7 @@ def _stamp_changelog(version: str) -> bool:
 
 
 def _log_link_for(version: str) -> str:
-    """The exact log link an intro line must end with for `version`.
+    """The exact saropa.com link an intro line must end with for `version`.
 
     Points to the saropa.com changelog with a version anchor
     (dots become hyphens: 9.8.3 -> #v9-8-3).
@@ -263,7 +263,7 @@ def _log_link_for(version: str) -> str:
     # Anchor format: dots become hyphens, prefixed with v.
     anchor = "v" + version.replace(".", "-")
     return (
-        f'log](https://saropa.com/developers/saropa-log-capture/'
+        f'saropa.com](https://saropa.com/developers/saropa-log-capture/'
         f'changelog/#{anchor})'
     )
 
@@ -326,13 +326,13 @@ def _check_and_fix_intro(version: str) -> str:
     if not _LOG_LINK_RE.search(intro):
         return "missing"
 
-    # Ensure the saropa.com log link targets this version's anchor.
+    # Ensure the saropa.com link targets this version's anchor.
     wanted = _log_link_for(version)
     if wanted not in intro:
         intro = _LOG_LINK_RE.sub(lambda _m: wanted, intro)
         changed = True
 
-    # Strip the legacy separate [saropa.com] link — the [log] link now
+    # Strip the legacy separate [saropa.com] link — the intro link now
     # points to saropa.com directly, so the duplicate is redundant.
     if _SAROPA_LINK_RE.search(intro):
         intro = _SAROPA_LINK_RE.sub('', intro)
