@@ -38,8 +38,9 @@ const ALLOWED = [
 	"l10n/bundle.l10n.json",
 	"scripts/modules/verify/l10n_brands.py",
 	"scripts/modules/verify/test_l10n_brands.py",
-	// This script itself references the patterns in string literals.
+	// These scripts reference the old name in string literals (pattern / brand data).
 	"scripts/modules/verify/verify-no-old-name.mjs",
+	"scripts/modules/verify/verify-nls-token-parity.mjs",
 	// NLS files: displayName reverted to "Saropa Log Capture" while Marketplace
 	// reserves the "Saropa Capture" name from the unpublished duplicate listing.
 	"package.nls.json",

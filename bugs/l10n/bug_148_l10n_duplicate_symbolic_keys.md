@@ -15,3 +15,5 @@ Translation/localization defect found by the saropa_translate configuration audi
 Host strings (`strings-viewer-d.ts`) resolve at build time via `t()`. Webview strings (`strings-webview.ts`, `strings-webview-c.ts`) are serialized into the `__VT` client map for `vt()`/`tr()`. Removing either copy breaks the UI.
 
 The real issue is saropa_translate's `l10n_bundle_audit.py` using `dict.update` to merge registries, which silently collapses intentional host/webview overlap. Fix belongs in saropa_translate.
+
+A possible future improvement: a `verify:l10n-key-collision` build gate that checks for duplicate symbolic keys across `strings-*.ts` registries, with an allowlist for intentional host/webview mirrors.
