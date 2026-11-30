@@ -20,21 +20,30 @@ from modules.publish.version import (  # noqa: E402
     _check_and_fix_intro,
     _find_intro_line,
     _log_link_for,
-    _saropa_link_for,
     _stamp_changelog,
 )
 
-_REPO = "https://github.com/saropa/saropa-log-capture/blob"
+# saropa.com changelog base — the [log] link target since the GitHub blob
+# links were retired.
 _SITE = "https://saropa.com/developers/saropa-log-capture/changelog/#"
 
+# Legacy GitHub blob URL — used only to build test inputs that exercise the
+# migration path from old-format changelog entries.
+_LEGACY_REPO = "https://github.com/saropa/saropa-log-capture/blob"
 
-def _log(ref: str) -> str:
-    """Full markdown log link for a blob ref (tag like 'v9.9.0' or 'main')."""
-    return f"[log]({_REPO}/{ref}/CHANGELOG.md)"
+
+def _log(anchor: str) -> str:
+    """Full markdown [log] link for a saropa.com anchor like 'v9-9-0'."""
+    return f"[log]({_SITE}{anchor})"
+
+
+def _legacy_log(ref: str) -> str:
+    """Legacy GitHub blob [log] link (tag like 'v9.9.0' or 'main')."""
+    return f"[log]({_LEGACY_REPO}/{ref}/CHANGELOG.md)"
 
 
 def _site(anchor: str) -> str:
-    """Full markdown saropa.com link for an anchor like 'v9-9-0'."""
+    """Legacy separate [saropa.com] link (now redundant with [log])."""
     return f"[saropa.com]({_SITE}{anchor})"
 
 
@@ -67,30 +76,22 @@ class _ChangelogTestCase(unittest.TestCase):
             return f.read()
 
 
-class SaropaLinkForTests(unittest.TestCase):
-    """_saropa_link_for builds the saropa.com anchor link."""
+class LogLinkForTests(unittest.TestCase):
+    """_log_link_for builds the saropa.com changelog anchor link."""
 
     def test_normal_version(self) -> None:
-        """9.8.3 yields the #v9-8-3 anchor link."""
-        self.assertEqual(_saropa_link_for("9.8.3"), _site("v9-8-3")[1:])
+        """9.8.3 yields the #v9-8-3 anchor link on saropa.com."""
+        self.assertEqual(_log_link_for("9.8.3"), _log("v9-8-3")[1:])
 
     def test_version_with_zeros(self) -> None:
         """Zero components are kept literally: 1.0.0 -> #v1-0-0."""
-        self.assertEqual(_saropa_link_for("1.0.0"), _site("v1-0-0")[1:])
+        self.assertEqual(_log_link_for("1.0.0"), _log("v1-0-0")[1:])
 
     def test_dots_become_hyphens(self) -> None:
         """The anchor has no dots and starts with 'v'."""
-        anchor = _saropa_link_for("12.34.56").rsplit("#", 1)[1].rstrip(")")
+        anchor = _log_link_for("12.34.56").rsplit("#", 1)[1].rstrip(")")
         self.assertEqual(anchor, "v12-34-56")
         self.assertNotIn(".", anchor)
-
-
-class LogLinkForTests(unittest.TestCase):
-    """_log_link_for builds the GitHub CHANGELOG blob link."""
-
-    def test_normal_version(self) -> None:
-        """9.8.3 yields a link pinned to the v9.8.3 tag."""
-        self.assertEqual(_log_link_for("9.8.3"), _log("v9.8.3")[1:])
 
 
 class FindIntroLineTests(unittest.TestCase):
@@ -118,44 +119,54 @@ class FindIntroLineTests(unittest.TestCase):
 
 
 class CheckAndFixIntroTests(_ChangelogTestCase):
-    """_check_and_fix_intro validates and repairs both backlinks."""
+    """_check_and_fix_intro validates and repairs the [log] backlink."""
 
     def _doc(self, intro: str) -> str:
         """Changelog whose 9.9.0 section opens with `intro`."""
         return f"# Changelog\n\n## [9.9.0]\n\n{intro}\n\n### Fixed\n\n- thing\n"
 
-    def test_both_links_correct_leaves_file_unchanged(self) -> None:
-        """Correct log + saropa.com links: 'ok' and no rewrite."""
-        doc = self._doc(f"Summary. {_log('v9.9.0')} · {_site('v9-9-0')}")
+    def test_correct_link_leaves_file_unchanged(self) -> None:
+        """Correct saropa.com [log] link: 'ok' and no rewrite."""
+        doc = self._doc(f"Summary. {_log('v9-9-0')}")
         self.write(doc)
         self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
         self.assertEqual(self.read(), doc)
 
-    def test_missing_saropa_link_is_added(self) -> None:
-        """Absent saropa.com link is inserted right after the log link."""
-        self.write(self._doc(f"Summary. {_log('v9.9.0')}"))
-        self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
-        self.assertIn(
-            f"Summary. {_log('v9.9.0')} · {_site('v9-9-0')}", self.read()
-        )
-
-    def test_wrong_saropa_anchor_is_fixed(self) -> None:
-        """A stale anchor is replaced, not duplicated."""
-        self.write(self._doc(f"Summary. {_log('v9.9.0')} · {_site('v9-8-3')}"))
+    def test_legacy_github_link_migrated(self) -> None:
+        """A legacy GitHub blob [log] link is rewritten to saropa.com."""
+        self.write(self._doc(f"Summary. {_legacy_log('v9.9.0')}"))
         self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
         content = self.read()
-        self.assertIn(_site("v9-9-0"), content)
-        self.assertNotIn("v9-8-3", content)
-        self.assertEqual(content.count("saropa.com]("), 1)
+        self.assertIn(_log("v9-9-0"), content)
+        self.assertNotIn("github.com", content)
 
-    def test_main_ref_rewritten_to_version(self) -> None:
-        """A log link at `main` is repointed to the tag, and saropa.com added."""
-        self.write(self._doc(f"Summary. {_log('main')}"))
+    def test_legacy_github_main_ref_migrated(self) -> None:
+        """A [log] link pointing at GitHub `main` is migrated to saropa.com."""
+        self.write(self._doc(f"Summary. {_legacy_log('main')}"))
         self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
         content = self.read()
-        self.assertIn(_log("v9.9.0"), content)
+        self.assertIn(_log("v9-9-0"), content)
         self.assertNotIn("/blob/main/", content)
-        self.assertIn(_site("v9-9-0"), content)
+
+    def test_redundant_saropa_link_stripped(self) -> None:
+        """The old-format separate [saropa.com] link is removed."""
+        self.write(self._doc(
+            f"Summary. {_legacy_log('v9.9.0')} · {_site('v9-9-0')}"
+        ))
+        self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
+        content = self.read()
+        # The [log] link now points to saropa.com.
+        self.assertIn(_log("v9-9-0"), content)
+        # The separate [saropa.com] link should be gone.
+        self.assertNotIn("[saropa.com]", content)
+
+    def test_wrong_anchor_is_fixed(self) -> None:
+        """A stale version anchor on the [log] link is corrected."""
+        self.write(self._doc(f"Summary. {_log('v9-8-3')}"))
+        self.assertEqual(_check_and_fix_intro("9.9.0"), "ok")
+        content = self.read()
+        self.assertIn(_log("v9-9-0"), content)
+        self.assertNotIn("v9-8-3", content)
 
     def test_no_intro_returns_missing(self) -> None:
         """Heading followed directly by '###' has no intro."""
@@ -163,8 +174,8 @@ class CheckAndFixIntroTests(_ChangelogTestCase):
         self.assertEqual(_check_and_fix_intro("9.9.0"), "missing")
 
     def test_intro_without_log_link_returns_missing(self) -> None:
-        """An intro with no log link is incomplete, even with a saropa.com link."""
-        self.write(self._doc(f"Summary only. {_site('v9-9-0')}"))
+        """An intro with no log link is incomplete."""
+        self.write(self._doc("Summary only."))
         self.assertEqual(_check_and_fix_intro("9.9.0"), "missing")
 
 

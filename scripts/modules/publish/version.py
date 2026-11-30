@@ -29,21 +29,26 @@ _VERSIONED_UNRELEASED_RE = re.compile(
 _FIRST_RELEASE_HEADING_RE = re.compile(r'^##\s*\[\d+\.\d+\.\d+\]', re.MULTILINE)
 
 # The "log" link that closes every release intro line (see CHANGELOG.md
-# maintenance notes). The blob ref is either a published tag (vX.Y.Z) or
-# `main` for the in-progress section; at publish time it must point at the
-# tag for the version being released.
+# maintenance notes). Points to the saropa.com changelog with a version
+# anchor (dots become hyphens: 9.8.3 -> #v9-8-3).
 _LOG_LINK_RE = re.compile(
-    r'log\]\(https://github\.com/saropa/saropa-log-capture/blob/'
-    r'(?:v\d+\.\d+\.\d+|main)/CHANGELOG\.md\)'
+    r'log\]\(https://saropa\.com/developers/saropa-log-capture/'
+    r'changelog/(?:\d+\.x/)?#v\d+-\d+-\d+\)'
 )
 
-# The saropa.com backlink that follows the GitHub log link on each release
-# intro line. The anchor uses hyphens in place of dots: 9.8.3 -> #v9-8-3.
-# Matches both the main changelog pattern (changelog/#v...) and the archive
-# pattern (changelog/<N>.x/#v...) so the tool handles archive intro lines too.
+# Legacy pattern: older entries had a separate [saropa.com](...) link after
+# the [log](...) link. Kept so the fixer can strip it from existing entries
+# that still carry the old two-link format.
 _SAROPA_LINK_RE = re.compile(
-    r'saropa\.com\]\(https://saropa\.com/developers/saropa-log-capture/'
+    r'\s*·\s*\[saropa\.com\]\(https://saropa\.com/developers/saropa-log-capture/'
     r'changelog/(?:\d+\.x/)?#v\d+-\d+-\d+\)'
+)
+
+# Legacy GitHub blob pattern: older entries pointed [log] at a tagged
+# CHANGELOG on GitHub. Kept so the fixer can rewrite them to saropa.com.
+_LEGACY_GITHUB_LOG_RE = re.compile(
+    r'log\]\(https://github\.com/saropa/saropa-log-capture/blob/'
+    r'(?:v\d+\.\d+\.\d+|main)/CHANGELOG\.md\)'
 )
 
 _CHANGELOG_FILENAME = "CHANGELOG.md"
@@ -250,19 +255,15 @@ def _stamp_changelog(version: str) -> bool:
 
 
 def _log_link_for(version: str) -> str:
-    """The exact log link an intro line must end with for `version`."""
-    return (
-        f'log](https://github.com/saropa/saropa-log-capture/blob/'
-        f'v{version}/CHANGELOG.md)'
-    )
+    """The exact log link an intro line must end with for `version`.
 
-
-def _saropa_link_for(version: str) -> str:
-    """The exact saropa.com link an intro line must carry for `version`."""
-    # Anchor format: dots become hyphens, prefixed with v (9.8.3 -> v9-8-3).
+    Points to the saropa.com changelog with a version anchor
+    (dots become hyphens: 9.8.3 -> #v9-8-3).
+    """
+    # Anchor format: dots become hyphens, prefixed with v.
     anchor = "v" + version.replace(".", "-")
     return (
-        f'saropa.com](https://saropa.com/developers/saropa-log-capture/'
+        f'log](https://saropa.com/developers/saropa-log-capture/'
         f'changelog/#{anchor})'
     )
 
@@ -293,10 +294,10 @@ def _find_intro_line(lines: list[str], version: str) -> int | None:
 def _check_and_fix_intro(version: str) -> str:
     """Check the intro line for `version`; repoint its log link if needed.
 
-    Returns 'ok' when an intro line with a log link exists (the link is
-    rewritten to v{version} if it pointed at `main` or an older tag), or
-    'missing' when the section has no intro line or the intro carries no log
-    link. A read/write failure also returns 'missing' so the caller prompts.
+    Returns 'ok' when an intro line with a correct log link exists, or
+    'missing' when the section has no intro line or the intro carries no
+    log link. Migrates legacy GitHub blob links to saropa.com and strips
+    the now-redundant separate [saropa.com] link if present.
     """
     changelog_path = _resolve_changelog_path()
     try:
@@ -312,58 +313,40 @@ def _check_and_fix_intro(version: str) -> str:
         return "missing"
 
     original = lines[idx]
+    intro = original
+    changed = False
+
+    # Migrate legacy GitHub blob [log] links to saropa.com.
+    if _LEGACY_GITHUB_LOG_RE.search(intro):
+        wanted = _log_link_for(version)
+        intro = _LEGACY_GITHUB_LOG_RE.sub(lambda _m: wanted, intro)
+        changed = True
+
     # An intro paragraph with no log link is incomplete — treat as missing.
-    if not _LOG_LINK_RE.search(original):
+    if not _LOG_LINK_RE.search(intro):
         return "missing"
 
-    # Fix both links in memory and write once, so a failure can never leave
-    # the file with only one of the two links repaired.
+    # Ensure the saropa.com log link targets this version's anchor.
     wanted = _log_link_for(version)
-    intro = original
-    log_changed = wanted not in intro
-    if log_changed:
-        # Repoint an existing log link (main, or an older tag) at this release.
-        # Lambda avoids backslash/group interpretation in the replacement text.
+    if wanted not in intro:
         intro = _LOG_LINK_RE.sub(lambda _m: wanted, intro)
-    intro, saropa_changed = _check_and_fix_saropa_link(intro, version)
+        changed = True
 
-    if not (log_changed or saropa_changed):
-        ok(f"CHANGELOG intro + log link target v{version}")
+    # Strip the legacy separate [saropa.com] link — the [log] link now
+    # points to saropa.com directly, so the duplicate is redundant.
+    if _SAROPA_LINK_RE.search(intro):
+        intro = _SAROPA_LINK_RE.sub('', intro)
+        changed = True
+
+    if not changed:
+        ok(f"CHANGELOG intro + log link -> saropa.com #v{version.replace('.', '-')}")
         return "ok"
 
     lines[idx] = intro
     if not _try_write_changelog_file(changelog_path, "".join(lines)):
         return "missing"
-    if log_changed:
-        fix(f"CHANGELOG log link -> v{version}")
-    if saropa_changed:
-        fix(f"CHANGELOG saropa.com link -> #v{version.replace('.', '-')}")
+    fix(f"CHANGELOG log link -> saropa.com #v{version.replace('.', '-')}")
     return "ok"
-
-
-def _check_and_fix_saropa_link(intro: str, version: str) -> tuple[str, bool]:
-    """Ensure `intro` carries the correct saropa.com link after the log link.
-
-    Returns (possibly updated intro, changed flag). Pure string work so the
-    caller can batch it with the log-link repair into a single file write.
-    The caller guarantees the log link is already present and correct.
-    """
-    wanted = _saropa_link_for(version)
-    # Already correct — nothing to do.
-    if wanted in intro:
-        return intro, False
-
-    # Present but wrong anchor (e.g. stale version) — replace in place.
-    if _SAROPA_LINK_RE.search(intro):
-        return _SAROPA_LINK_RE.sub(lambda _m: wanted, intro), True
-
-    # Missing — insert directly after the GitHub log link's closing paren.
-    log_match = _LOG_LINK_RE.search(intro)
-    if log_match is None:
-        # No log link to anchor to; leave the line untouched.
-        return intro, False
-    pos = log_match.end()
-    return intro[:pos] + " · [" + wanted + intro[pos:], True
 
 
 def _prompt_intro_missing() -> str:
