@@ -307,7 +307,7 @@ See [plans/guides/source-logger-best-practices.md](plans/guides/source-logger-be
 
 ## Extension API
 
-Other VS Code extensions can consume a typed API from Saropa Capture.
+Other VS Code extensions can consume a typed API from Saropa Capture. The current `apiVersion` is `3`; guard members added in version 3 with `api.apiVersion >= 3`.
 
 **Integration guide:** [EXTENSION_API.md](EXTENSION_API.md) is a single self-contained document to send to developers of other apps and extensions. It covers every capture route, the full API with types, session metadata and sidecar files, and the exact line formats that produce clickable file links and severity levels.
 
@@ -336,20 +336,30 @@ context.subscriptions.push(
     }),
 );
 
-// Write lines into the active capture session
-api.writeLine('Slow query detected (1250ms)', {
+// Write a line. No debug session is needed (apiVersion >= 3): with nothing
+// being captured, a standalone capture session is opened.
+const outcome = api.writeLine('Slow query detected (1250ms)', {
     category: 'drift-perf',
     timestamp: queryEndTime,
+    // apiVersion >= 3: clickable source location in the viewer
+    sourcePath: '/home/dev/app/src/db/query.ts',
+    sourceLine: 42,
 });
+// apiVersion >= 3: 'written', 'queued', 'paused', 'disabled', 'excluded', ...
 
-// Query current state
+// Several lines at once, one outcome per line
+if (api.apiVersion >= 3) {
+    api.writeLines(['sync started', 'sync finished'], { category: 'my-extension' });
+}
+
+// Query current state (undefined when nothing is being captured)
 const info = api.getSessionInfo();
 if (info?.isActive) {
     api.insertMarker('My extension checkpoint');
 }
 
 // Bracket a command run and ask what changed in that window (apiVersion >= 2)
-if (api.apiVersion >= 2 && api.getSessionInfo()?.isActive) {
+if (api.apiVersion >= 2) {
     const started = api.insertMarker('My extension: running build');
     await runMyCommand();
     const finished = api.insertMarker('My extension: build finished');

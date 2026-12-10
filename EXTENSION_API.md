@@ -1,8 +1,8 @@
-# Saropa Log Capture: Integration Guide and Extension API
+# Saropa Capture: Integration Guide and Extension API
 
-This guide is for developers of other apps and VS Code extensions who want their logs captured by **Saropa Log Capture** (Marketplace id `saropa.saropa-log-capture`), with useful metadata and clickable source links. It covers every capture route, the full public API, metadata contributions, and the exact line formats the viewer recognizes.
+This guide is for developers of other apps and VS Code extensions who want their logs captured by **Saropa Capture** (Marketplace id `saropa.saropa-log-capture`), with useful metadata and clickable source links. It covers every capture route, the full public API, metadata contributions, and the exact line formats the viewer recognizes.
 
-All behavior described here is the behavior of the current release (API version `2`). Where something is not supported, this guide says so.
+All behavior described here is the behavior of API version `3`. Members added in version 3 are marked **(v3)**; guard them with `api.apiVersion >= 3` ([4.1](#41-getting-the-api)). Where something is not supported, this guide says so.
 
 ---
 
@@ -23,20 +23,36 @@ All behavior described here is the behavior of the current release (API version 
 
 ## 1. How capture works (read this first)
 
-- A **capture session** exists only while a **VS Code debug session** is running. Saropa Log Capture registers a Debug Adapter Protocol (DAP) tracker for every debug type (`*`) and starts a capture session when a debug session starts. There is no capture session without a debug session, and the API cannot start one.
+- A **capture session** is one recording into one log file. It starts in one of two ways:
+  - **A VS Code debug session starts.** Saropa Capture registers a Debug Adapter Protocol (DAP) tracker for every debug type (`*`).
+  - **(v3) An extension calls `writeLine()`, `writeLines()`, or `insertMarker()` while nothing is being captured.** A **standalone session** is opened; no debug session is needed (see [Standalone sessions](#standalone-sessions-v3)).
 - Each capture session writes a plain-text log file:
   `<workspace>/<logDirectory>/<YYYYMMDD>/<YYYYMMDD>_<HHMMSS>_<project>.log`
   `logDirectory` defaults to `reports`. `<project>` is the workspace folder name with every character outside `[a-zA-Z0-9_-]` replaced by `_`. When a part reaches `saropaCapture.maxLines` (default 100,000) lines, capture continues in `<base>_002.log`, `<base>_003.log`, and so on.
-- Every file starts with a context header (`=== SAROPA LOG CAPTURE — SESSION START ===` ... `==========================================`) containing the extension version, date, project, debug adapter type, launch configuration name and properties (environment variables redacted per `saropaCapture.redactEnvVars`), VS Code version, OS, and development environment details. Integration providers can add lines to this header (see [section 5](#5-metadata-headers-session-metadata-sidecar-files)).
+- Every file starts with a context header (`=== SAROPA LOG CAPTURE — SESSION START ===` ... `==========================================`) containing the extension version, date, project, debug adapter type, launch configuration name and properties (including environment variables, which are written **in plain text** unless the user adds name patterns to `saropaCapture.redactEnvVars`; that list is empty by default), VS Code version, OS, and development environment details. Integration providers can add lines to this header (see [section 5](#5-metadata-headers-session-metadata-sidecar-files)).
 - Each captured line is written as:
 
   ```text
   [HH:MM:SS.mmm] [category] text
   ```
 
-  The timestamp is present when `saropaCapture.includeTimestamp` is on (default). `[+125ms]` elapsed time follows it when `saropaCapture.includeElapsedTime` is on (default off). `[file.ext:line:col]` follows the category when `saropaCapture.includeSourceLocation` is on (default off) and the line came from a DAP output event that carried a source location.
+  The timestamp is present when `saropaCapture.includeTimestamp` is on (default). `[+125ms]` elapsed time follows it when `saropaCapture.includeElapsedTime` is on (default off). `[file.ext:line:col]` follows the category when `saropaCapture.includeSourceLocation` is on (default off) and the line carries a source location (from a DAP output event, or from the `sourcePath` option of `writeLine()`).
 - Severity (error, warning, and so on), clickable file links, and tags are **not stored** in the file. The viewer derives them from the line text each time it renders. This is why line formatting ([section 6](#6-formatting-log-lines)) matters.
 - All settings live under the `saropaCapture.` namespace.
+
+### Standalone sessions (v3)
+
+A standalone session is an ordinary capture session with no debugger behind it: same log folder, context header, viewer, session list, splitting, retention, and integration providers.
+
+- Debug adapter type `saropa-api`, configuration name `Saropa Capture API`. It belongs to the first workspace folder.
+- It needs an open workspace folder and `saropaCapture.enabled` set to `true`.
+- Opening is asynchronous. Writes made meanwhile are queued in order and report `'queued'`.
+- Only one is open at a time. It stays open until one of these happens:
+  - the user runs **Saropa Capture: Stop Capture** while the focused debug session is not being captured;
+  - a debug capture starts (the standalone session is finalized and later writes go to the debug session);
+  - the user turns `saropaCapture.enabled` off;
+  - the extension deactivates (window close or reload).
+- When capture is turned off or the extension deactivates, the log file is closed but integration providers' `onSessionEnd` does not run (this applies to debug captures too).
 
 ---
 
@@ -45,11 +61,11 @@ All behavior described here is the behavior of the current release (API version 
 | Route | Lands in main log | Needs a debug session | Best for |
 | --- | --- | --- | --- |
 | A. Debug adapter output (DAP `output` events) | Yes | Yes | Any program launched with F5 / `launch.json` |
-| B. Extension API `writeLine()` | Yes | Yes (an active one) | VS Code extensions emitting their own diagnostics |
-| C. Integration provider (API) | Header lines, metadata, sidecar files | Yes | Attaching context, snapshots, or artifacts to each session |
-| D. External log file tailing | No, sidecar file `<base>.<label>.log` | Yes | Servers or tools that write their own log files |
-| E. Terminal capture | No, sidecar file `<base>.terminal.log` | Yes | Output printed to the Integrated Terminal |
-| F. Android `adb logcat` stream | Yes (category `logcat`) | Yes | Android / Flutter apps on a device or emulator |
+| B. Extension API `writeLine()` / `writeLines()` | Yes | No (v3) | VS Code extensions emitting their own diagnostics |
+| C. Integration provider (API) | Header lines, streamed lines, metadata, sidecar files | No; runs for every capture session | Attaching context, snapshots, or artifacts to each session |
+| D. External log file tailing | No, sidecar file `<base>.<label>.log` | No; needs a capture session | Servers or tools that write their own log files |
+| E. Terminal capture | No, sidecar file `<base>.terminal.log` | No; needs a capture session | Output printed to the Integrated Terminal |
+| F. Android `adb logcat` stream | Yes (category `logcat`) | Dart debug session, or any capture session when `adbLogcat` is listed in the adapters | Android / Flutter apps on a device or emulator |
 | G. Open Tailed File command | No capture session; live view only | No | Watching any workspace `.log` file in the viewer |
 
 ### A. Debug adapter output (DAP)
@@ -66,20 +82,20 @@ Up to 500 output events that arrive before the capture session finishes starting
 
 ### B. Extension API `writeLine()`
 
-A VS Code extension can write lines straight into the active capture session. See [section 4](#4-the-public-extension-api). Lines pass through exclusions, flood protection, and spam suppression, but **not** the category whitelist (an explicit API write is always accepted by category). Multi-line text is split on `\n` into separate log lines.
+A VS Code extension can write lines straight into a capture session, with or without a debugger running. See [section 4](#4-the-public-extension-api). Lines pass through exclusions, flood protection, and spam suppression, but **not** the category whitelist (an explicit API write is always accepted by category). Multi-line text is split on `\n` into separate log lines. The return value says what happened to the line (v3).
 
 ### C. Integration provider
 
-Register a provider through the API to contribute header lines at session start, metadata stored with the session, and sidecar files written next to the log at session end. See [section 5](#5-metadata-headers-session-metadata-sidecar-files).
+Register a provider through the API to contribute header lines at session start, stream lines during the session, store metadata with the session, and write sidecar files next to the log at session end. See [section 5](#5-metadata-headers-session-metadata-sidecar-files).
 
 ### D. External log file tailing
 
-During a debug session, Saropa Log Capture can tail log files written by other processes.
+During a capture session, Saropa Capture can tail log files written by other processes.
 
 1. Add paths to `saropaCapture.integrations.externalLogs.paths` (workspace-relative or absolute; glob paths such as `logs/*.log` tail the most recently modified match).
 2. Add `externalLogs` to `saropaCapture.integrations.adapters` (it is not in the default list).
 
-New lines are buffered in memory (capped by `saropaCapture.integrations.externalLogs.maxLinesPerFile`, default 10,000; oldest dropped first) and written at session end as `<base>.<label>.log` next to the main log, where `<label>` is derived from the file name (`logs/app.log` becomes `app`). Related settings: `createIfMissing` (default off), `followRotation` (default off), `prefixLines` (default on), `writeSidecars` (default on). External log lines do **not** appear in the main log file or live viewer stream. The command **Saropa Capture: Open External Logs for Session** opens them.
+New lines are buffered in memory (capped by `saropaCapture.integrations.externalLogs.maxLinesPerFile`, default 10,000; oldest dropped first) and written at session end as `<base>.<label>.log` next to the main log, where `<label>` is derived from the file name (`logs/app.log` becomes `app`). Related settings: `createIfMissing` (default off), `followRotation` (default off), `prefixLines` (default on), `writeSidecars` (default on). External log lines do **not** appear in the main log file or live viewer stream. The command **Saropa Capture: Open external logs for this session** opens them.
 
 Optional: `saropaCapture.integrations.unifiedLog.writeAtSessionEnd` (default off) writes `<base>.unified.jsonl`, one JSON object `{ "source", "text" }` per line, merging the main log, the terminal sidecar, and external sidecars.
 
@@ -89,7 +105,7 @@ Optional: `saropaCapture.integrations.unifiedLog.writeAtSessionEnd` (default off
 
 ### F. Android `adb logcat`
 
-When `saropaCapture.integrations.adbLogcat.enabled` is on (default) and the debug adapter type is `dart`, or `adbLogcat` is listed in `saropaCapture.integrations.adapters`, `adb logcat` is spawned and its lines stream into the main log with category `logcat`. Filters: `minLevel`, `tagFilters`, `filterByPid` (default on, using the process id from the DAP `process` event), `captureDeviceOther` (default off). Requires `adb` on `PATH`.
+When the debug adapter type is `dart` and `saropaCapture.integrations.adbLogcat.enabled` is on (default), or when `adbLogcat` is listed in `saropaCapture.integrations.adapters`, `adb logcat` is spawned and its lines stream into the main log with category `logcat`. Filters: `minLevel`, `tagFilters`, `filterByPid` (default on, using the process id from the DAP `process` event), `captureDeviceOther` (default off). Requires `adb` on `PATH`.
 
 ### G. Open Tailed File (no debug session)
 
@@ -103,18 +119,18 @@ Check each of these when a line is missing.
 
 | Setting / mechanism | Default | Effect |
 | --- | --- | --- |
-| `saropaCapture.enabled` | `true` | When `false`, DAP output and `writeLine()` are ignored entirely. |
+| `saropaCapture.enabled` | `true` | When `false`, DAP output is ignored, no session is opened, and `writeLine()` returns `'disabled'`. Turning it off stops every running capture. |
 | `saropaCapture.captureAll` | `true` | When `false`, DAP output is captured only if its category is in `saropaCapture.categories`. Does not apply to `writeLine()`. |
-| `saropaCapture.categories` | `["console","stderr","stdout"]` | The whitelist used when `captureAll` is `false`. A dropped category is reported once per session in the **Saropa Log Capture** output channel. |
-| `saropaCapture.exclusions` | `[]` | Plain strings match case-insensitively; `/regex/` entries are regular expressions. Matching lines are **not written to the file** (applies to DAP output and `writeLine()`). The first match per pattern is reported in the output channel for DAP output. |
-| Flood protection | always on | More than 100 consecutive **identical** lines within one second are suppressed; one line per second gets through, followed by `[FLOOD SUPPRESSED: N identical messages]` with category `system`. Lines that differ (for example by a counter or timestamp) are never flood-suppressed. |
-| Spam suppression | always on | Consecutive lines matching a spam pattern are collapsed into one `[SPAM SUPPRESSED: N <name> lines (<time range>)]` summary. Built-in pattern: Android `BLASTBufferQueue` + `acquireNextBufferLocked`. Add your own with `saropaCapture.spamPatterns` (each entry is a comma-separated list of substrings that must all appear). |
-| Pause | n/a | While capture is paused (**Saropa Capture: Pause**), lines are neither written nor shown. |
+| `saropaCapture.categories` | `["console","stderr","stdout"]` | The whitelist used when `captureAll` is `false`. A dropped category is reported once per session in the **Saropa Capture** output channel. |
+| `saropaCapture.exclusions` | `[]` | Plain strings match case-insensitively; `/regex/` entries are regular expressions. Matching lines are **not written to the file** (applies to DAP output and `writeLine()`, which returns `'excluded'`). The first match per pattern is reported in the output channel for DAP output. |
+| Flood protection | always on | More than 100 consecutive **identical** lines within one second are suppressed; one line per second gets through, preceded by a `[FLOOD SUPPRESSED: N identical messages]` summary with category `system`. Lines that differ (for example by a counter or timestamp) are never flood-suppressed. `writeLine()` returns `'floodSuppressed'`. |
+| Spam suppression | always on | Consecutive lines matching a spam pattern are collapsed into one `[SPAM SUPPRESSED: N <name> lines (<time range>)]` summary. Built-in pattern: Android `BLASTBufferQueue` + `acquireNextBufferLocked`. Add your own with `saropaCapture.spamPatterns` (each entry is a comma-separated list of substrings that must all appear). `writeLine()` returns `'spamSuppressed'`. |
+| Pause | n/a | While capture is paused (**Saropa Capture: Pause/Resume Capture**), lines are neither written nor shown; `writeLine()` returns `'paused'`. |
 | `saropaCapture.maxLines` | `100000` | Not a drop: the log continues in a new part file. |
 | `saropaCapture.splitRules` | all `0` (off) | Not a drop: splits by keyword, duration, size, line count, or silence. |
 | `saropaCapture.maxLogFiles` | `0` (unlimited) | Older sessions beyond this count are moved to the trash. |
 | Viewer backlog | 20,000 lines | If the viewer falls behind, the oldest not-yet-displayed live lines are dropped **from the live view only** and a notice is shown. The file keeps every line. |
-| `saropaCapture.diagnosticCapture` | `false` | When on, every DAP output event is traced in the output channel with its fate: `captured`, `dropped (category not in capture list)`, `dropped (exclusion "...")`, `flood-suppressed`, `spam-suppressed`, or `dropped (capture paused)`. A Debug Console line that never appears in this trace was never delivered over DAP. |
+| `saropaCapture.diagnosticCapture` | `false` | When on, every DAP output event is traced in the output channel with its fate: `captured`, `dropped (category not in capture list)`, `dropped (exclusion "...")`, `flood-suppressed`, `spam-suppressed`, or `dropped (capture paused)`. A Debug Console line that never appears in this trace was never delivered over DAP. API lines are traced with their outcome as well. |
 | `saropaCapture.verboseDap` | `false` | Writes all raw DAP protocol messages to the log (very high volume). |
 
 Viewer-only settings that change how lines are **classified** but never drop them: `saropaCapture.levelDetection`, `saropaCapture.stderrTreatAsError`, `saropaCapture.severityKeywords` (see [section 6.2](#62-severity-detection)).
@@ -134,9 +150,8 @@ async function getSaropaApi(): Promise<SaropaLogCaptureApi | undefined> {
     const ext = vscode.extensions.getExtension<SaropaLogCaptureApi>(SAROPA_ID);
     if (!ext) { return undefined; } // not installed
     const api = ext.isActive ? ext.exports : await ext.activate();
-    // Feature-detect: version 2 added getSignalDelta and insertMarker's return value.
     if (!api || typeof api.apiVersion !== 'number') { return undefined; }
-    return api;
+    return api; // check api.apiVersion >= 3 before using v3 members
 }
 ```
 
@@ -145,23 +160,26 @@ async function getSaropaApi(): Promise<SaropaLogCaptureApi | undefined> {
 - **Hard vs optional dependency:**
   - Hard: add `"extensionDependencies": ["saropa.saropa-log-capture"]` to your `package.json`. VS Code then requires it to be installed and activates it before your extension.
   - Optional (recommended for most integrations): do not declare it; call `getExtension()` and treat `undefined` as "not installed".
-- **Extension host:** Saropa Log Capture declares `"extensionKind": ["workspace"]`. In remote setups (SSH, WSL, Dev Containers, Codespaces) it runs in the remote extension host. VS Code only exposes `exports` to extensions in the same extension host, so a UI-kind extension cannot reach the API in a remote window.
-- **Version check:** `api.apiVersion` is `2` in the current release. It is bumped only on a breaking change. Guard `getSignalDelta` and the return value of `insertMarker` with `api.apiVersion >= 2`.
+- **Extension host:** Saropa Capture declares `"extensionKind": ["workspace"]`. In remote setups (SSH, WSL, Dev Containers, Codespaces) it runs in the remote extension host. VS Code only exposes `exports` to extensions in the same extension host, so a UI-kind extension cannot reach the API in a remote window.
+- **Version check:** `api.apiVersion` is `3`. Version 3 only adds to version 2, so code written for v2 keeps working. An installed copy may be older than the types you compile against, so guard newer members:
+  - `apiVersion >= 2`: `getSignalDelta()` and the return value of `insertMarker()`.
+  - `apiVersion >= 3`: `writeLines()`; the return value of `writeLine()` (`undefined` on v2); the `sessionId`, `sourcePath`, `sourceLine`, and `sourceColumn` options; the `sessionId` argument of `insertMarker()` and `getSessionInfo()`; `debugSessionId` on the session info; standalone sessions (on v2, writes without a captured debug session are dropped).
 - **Types:** no npm type package is published. Copy the declarations in [4.6](#46-type-declarations-copy-into-your-project) into your project.
 
 ### 4.2 Members at a glance
 
 | Member | Kind | Summary |
 | --- | --- | --- |
-| `apiVersion` | `number` (`2`) | Contract version. |
+| `apiVersion` | `number` (`3`) | Contract version. |
 | `onDidWriteLine` | `Event<SaropaLineEvent>` | Fires for every line written to a capture session (including markers and summary lines). |
 | `onDidSplitFile` | `Event<SaropaSplitEvent>` | Fires when the log continues in a new part file. |
 | `onDidStartSession` | `Event<SaropaSessionEvent>` | Fires when a capture session starts. |
-| `onDidEndSession` | `Event<SaropaSessionEvent>` | Fires when a capture session ends (before the file is finalized, so `fileUri` is still valid). |
-| `getSessionInfo()` | method | Snapshot of the active capture session, or `undefined`. |
-| `writeLine(text, options?)` | method | Writes a line into the active capture session. |
-| `insertMarker(text?)` | method | Writes a visual marker; returns a marker id (v2). |
-| `registerIntegrationProvider(provider)` | method | Adds header, metadata, and sidecar contributions. Returns a `Disposable`. |
+| `onDidEndSession` | `Event<SaropaSessionEvent>` | Fires when a capture session stops, before its file is finalized. |
+| `getSessionInfo(sessionId?)` | method | Snapshot of the session a write would go to, or `undefined`. |
+| `writeLine(text, options?)` | method | Writes a line; returns what happened to it (v3). |
+| `writeLines(lines, options?)` | method (v3) | Writes several lines; returns one outcome per entry. |
+| `insertMarker(text?, sessionId?)` | method | Writes a visual marker; returns a marker id (v2). |
+| `registerIntegrationProvider(provider)` | method | Adds header, streaming, metadata, and sidecar contributions. Returns a `Disposable`. |
 | `getDailySummary(date)` | async method | One calendar day of sessions, severity counts, and signals. |
 | `getSignalDelta(since, until?)` | async method (v2) | New and resolved error, warning, and performance signals between markers. |
 
@@ -169,7 +187,7 @@ async function getSaropaApi(): Promise<SaropaLogCaptureApi | undefined> {
 
 #### `onDidWriteLine: vscode.Event<SaropaLineEvent>`
 
-Fires after a line has actually been written to the log file. Covers DAP output, `writeLine()` lines, `adb logcat` lines, markers (`isMarker: true`, category `marker`), and the flood and spam summary lines (category `system`).
+Fires after a line has actually been written to the log file. Covers DAP output, API-written lines, lines streamed by integration providers (such as `adb logcat`), markers (`isMarker: true`, category `marker`), and the flood and spam summary lines (category `system`).
 
 ```typescript
 context.subscriptions.push(api.onDidWriteLine((line) => {
@@ -183,7 +201,7 @@ context.subscriptions.push(api.onDidWriteLine((line) => {
 }));
 ```
 
-`text` is the raw line text without the `[time] [category]` prefix. `lineCount` is the session's running count of captured lines. `sourcePath` / `sourceLine` are set only for DAP output events that carried a source location. `watchHits` lists the user's watch patterns that matched.
+`text` is the raw line text without the `[time] [category]` prefix. `lineCount` is the session's running count of captured lines. `sourcePath` / `sourceLine` are set for DAP output events that carried a source location and for API lines written with those options. `watchHits` lists the user's watch patterns that matched.
 
 #### `onDidSplitFile: vscode.Event<SaropaSplitEvent>`
 
@@ -204,44 +222,86 @@ api.onDidEndSession((s) => {
 });
 ```
 
-`debugSessionId` is the VS Code `DebugSession.id`. `projectName` is the workspace folder name (`Unknown` when the debug session has no folder).
+`debugSessionId` is the VS Code `DebugSession.id`, or, for a standalone session, an id starting with `saropa-api-standalone-` (with `debugAdapterType` `saropa-api`). `projectName` is the workspace folder name. `fileUri` is the log file of the session named by the event.
+
+- `onDidStartSession` fires once for each capture session that opens its own log file. It does not fire for a debug session that shares another session's log (for example the child of a Flutter or compound launch) or whose capture was skipped.
+- `onDidEndSession` fires once when such a session stops, **before** the file is finalized, so the file can still be missing its last lines and footer. It also fires when capture is turned off. It does not fire when the extension deactivates.
+- On hosts older than v3 these events fire per debug session and `fileUri` is not reliable.
 
 ### 4.4 Methods
 
-#### `getSessionInfo(): SaropaSessionInfo | undefined`
+#### Which session a call targets
 
-Returns the capture session that belongs to VS Code's **active debug session** (`vscode.debug.activeDebugSession`).
+`writeLine()`, `writeLines()`, `insertMarker()`, and `getSessionInfo()` share one rule:
 
-- `undefined` when no capture session exists.
-- `{ isActive: true, isPaused: false, lineCount: 0 }` with no `fileUri` when capture sessions exist but none belongs to the active debug session. In that state `writeLine()` and `insertMarker()` do nothing.
+1. The `sessionId` you pass (v3). An unknown or stopped id is never redirected to another session.
+2. Otherwise, the capture of the debug session focused in VS Code.
+3. Otherwise, the most recently started capture session.
+4. Otherwise (nothing is being captured), writes and markers open a [standalone session](#standalone-sessions-v3). `getSessionInfo()` returns `undefined` and opens nothing.
+
+#### `getSessionInfo(sessionId?: string): SaropaSessionInfo | undefined`
+
+Describes the session that a write with the same `sessionId` would go to, or `undefined` if there is none. `debugSessionId` (v3) can be passed back as `sessionId` to keep later writes in that session after the user focuses another one.
 
 ```typescript
 const info = api.getSessionInfo();
-if (info?.fileUri) {
-    console.log(`Writing to ${info.fileUri.fsPath}, ${info.lineCount} lines, paused=${info.isPaused}`);
+if (info) {
+    console.log(`Writing to ${info.fileUri?.fsPath}, ${info.lineCount} lines, paused=${info.isPaused}`);
 }
 ```
 
-#### `writeLine(text: string, options?: WriteLineOptions): void`
+`undefined` does not mean a write will be lost: with no `sessionId`, `writeLine()` opens a standalone session.
 
-Writes into the capture session of the active debug session. Behavior:
+#### `writeLine(text: string, options?: WriteLineOptions): SaropaWriteLineOutcome`
 
-- Silently does nothing when there is no such session, when `saropaCapture.enabled` is `false`, or while capture is paused. It never throws and never queues for later.
-- Trailing newlines are trimmed; remaining `\n` / `\r\n` split the text into separate lines. An empty string writes a blank line.
-- Each line passes exclusions, flood protection, and spam suppression. The category whitelist does not apply.
+- Never throws. The return value (v3) says what happened:
+
+| Outcome | Meaning |
+| --- | --- |
+| `'written'` | Accepted into the log file and live viewer. |
+| `'queued'` | A standalone session is opening; the line is written, in order, when it is ready. Exclusion, flood, and spam rules apply then. If the session cannot be opened, the line is dropped and the output channel says so. |
+| `'noSession'` | The given `sessionId` is unknown or stopped, or no workspace folder is open. |
+| `'disabled'` | `saropaCapture.enabled` is `false`. |
+| `'paused'` | The target session is paused. |
+| `'excluded'` | An exclusion pattern matched. |
+| `'floodSuppressed'` | Dropped by identical-line flood protection. |
+| `'spamSuppressed'` | Absorbed into a spam-burst summary. |
+
+- Later versions may add outcomes; handle unknown strings.
+- Trailing newlines are trimmed; remaining `\n` / `\r\n` split the text into separate lines. An empty string writes a blank line. For multi-line text the outcome is `'written'` if at least one line was written, otherwise the first line's outcome.
 - `options.category` defaults to `'console'`. Any string is allowed; it is written as `[category]` and becomes a value in the viewer's category filter. `'stderr'` lines are shown as errors only when the user enables `saropaCapture.stderrTreatAsError`.
 - `options.timestamp` defaults to now. It sets the `[HH:MM:SS.mmm]` stamp; lines are still written in call order.
-- Lines written through the API carry no `sourcePath`. To make a file clickable, put the path in the text (see [6.1](#61-clickable-source-links)).
+- `options.sessionId` (v3) selects the session.
+- `options.sourcePath`, `sourceLine`, `sourceColumn` (v3, 1-based) attach a source location. With both a path and a line, the live viewer appends a clickable link (unless the text already contains a file link). With `saropaCapture.includeSourceLocation` on, `[file.ext:line:col]` (file name only) is also written to the file. Use absolute paths.
 
 ```typescript
-api.writeLine('[perf] Index rebuild took 1840ms', { category: 'my-extension' });
-api.writeLine(`Error: request failed\n    at src/client.ts:88:12`, {
+const outcome = api.writeLine('Error: request failed', {
     category: 'my-extension',
     timestamp: requestFinishedAt,
+    sourcePath: '/home/dev/app/src/client.ts',
+    sourceLine: 88,
+    sourceColumn: 12,
 });
+if (api.apiVersion >= 3 && outcome !== 'written' && outcome !== 'queued') {
+    console.warn(`Line not captured: ${outcome}`);
+}
 ```
 
-#### `insertMarker(text?: string): string | undefined`
+#### `writeLines(lines: readonly string[], options?: WriteLineOptions): SaropaWriteLineOutcome[]` (v3)
+
+Writes a batch with the same options, choosing the session once. Returns one outcome per entry, in order.
+
+```typescript
+const batch = ['[sync] started', '[sync] uploaded 3 files'];
+if (api.apiVersion >= 3) {
+    const outcomes = api.writeLines(batch, { category: 'my-extension' });
+    console.log(outcomes.join(', '));
+} else {
+    batch.forEach((text) => api.writeLine(text, { category: 'my-extension' }));
+}
+```
+
+#### `insertMarker(text?: string, sessionId?: string): string | undefined`
 
 Writes a separator block into the log:
 
@@ -251,7 +311,7 @@ Writes a separator block into the log:
 
 ```
 
-(The time uses the host's locale time format; without `text` only the time appears.) Returns an opaque marker id for `getSignalDelta()` (v2), or `undefined` when there is no capture session for the active debug session or the session refuses the write. A marker id is valid only within the VS Code window that created it.
+(The time uses the host's locale time format; without `text` only the time appears.) Returns an opaque marker id for `getSignalDelta()` (v2). Returns `undefined` when the given `sessionId` (v3) is unknown, capture is disabled, no workspace folder is open, or the session refuses the write. A marker id is valid only within the VS Code window that created it.
 
 ```typescript
 const id = api.insertMarker('my-extension: deploy started');
@@ -259,7 +319,7 @@ const id = api.insertMarker('my-extension: deploy started');
 
 #### `registerIntegrationProvider(provider: SaropaIntegrationProvider): vscode.Disposable`
 
-Registers a provider that runs for every subsequent capture session. See [section 5](#5-metadata-headers-session-metadata-sidecar-files). Registering a second provider with an `id` that is already registered is silently ignored. Dispose the returned object to unregister.
+Registers a provider that runs for every subsequent capture session. See [section 5](#5-metadata-headers-session-metadata-sidecar-files). Dispose the returned object to unregister. If the `id` is already registered, the new registration is ignored, a warning is written to the **Saropa Capture** output channel, and the returned `Disposable` does nothing (the original provider stays registered).
 
 ```typescript
 context.subscriptions.push(api.registerIntegrationProvider({
@@ -271,7 +331,7 @@ context.subscriptions.push(api.registerIntegrationProvider({
 
 #### `getDailySummary(date: string): Promise<SaropaDailySummary | undefined>`
 
-`date` is `YYYY-MM-DD`, interpreted in local time. Reads the first workspace folder's log directory from disk (it does not need an active session). Returns `undefined` for a malformed date, no open workspace folder, or a day with no non-trashed sessions.
+`date` is `YYYY-MM-DD`, interpreted in local time. Reads the log directories of every workspace folder from disk (it does not need an active session). Results are cached per date until something in a log directory, the workspace folders, or the settings change. Returns `undefined` for a malformed date, no open workspace folder, or a day with no non-trashed sessions.
 
 ```typescript
 const summary = await api.getDailySummary('2026-12-10');
@@ -312,13 +372,14 @@ Each item's `command` / `args` open the matching entry in the Signals panel. A s
 
 ### 4.5 Timing rules
 
-- Lines written before `onDidStartSession` fires, or after `onDidEndSession`, are dropped. Buffer them yourself if they matter.
-- With several debug sessions running, `writeLine()` and `insertMarker()` target the session that is active (selected) in VS Code's debug UI.
+- With no debug session and no capture running, the first write opens a standalone session and returns `'queued'`. Nothing needs to be buffered by the caller.
+- While capture is paused or disabled, lines are dropped, not queued. The outcome says so.
+- With several captures running, pass `sessionId` to pin writes to one of them.
 - Event handlers run on the extension host. Keep them fast; `onDidWriteLine` can fire thousands of times per second.
 
 ### 4.6 Type declarations (copy into your project)
 
-These mirror the shipped API. `IntegrationContext.config` is an internal settings snapshot and is typed `unknown` here on purpose: it is not a stable contract. Read settings with `vscode.workspace.getConfiguration('saropaCapture')` instead.
+These mirror `src/api-types.ts` in the Saropa Capture repository, which imports only the `vscode` types and can also be copied verbatim. The one difference below: `apiVersion` is typed `number`, because the installed version can be older.
 
 ```typescript
 // saropa-log-capture-api.d.ts
@@ -355,6 +416,8 @@ export interface SaropaSessionInfo {
     readonly fileUri?: vscode.Uri;
     readonly debugAdapterType?: string;
     readonly projectName?: string;
+    /** apiVersion >= 3. Pass as `sessionId` to pin later writes to this session. */
+    readonly debugSessionId?: string;
 }
 
 export interface WriteLineOptions {
@@ -362,7 +425,29 @@ export interface WriteLineOptions {
     readonly category?: string;
     /** Default new Date(). */
     readonly timestamp?: Date;
+    /** apiVersion >= 3. Session to write to. */
+    readonly sessionId?: string;
+    /** apiVersion >= 3. Source file of the line. */
+    readonly sourcePath?: string;
+    /** apiVersion >= 3. 1-based. */
+    readonly sourceLine?: number;
+    /** apiVersion >= 3. 1-based. */
+    readonly sourceColumn?: number;
 }
+
+/** Result of a write (apiVersion >= 3). Later versions may add values. */
+export type SaropaWriteLineOutcome =
+    | 'written'
+    | 'queued'
+    | 'noSession'
+    | 'disabled'
+    | 'paused'
+    | 'excluded'
+    | 'floodSuppressed'
+    | 'spamSuppressed';
+
+/** Open view of the saropaCapture.* settings. Not a stable contract. */
+export type SaropaCaptureConfigSnapshot = { readonly [key: string]: unknown };
 
 export interface SaropaSessionContext {
     readonly date: Date;
@@ -374,28 +459,17 @@ export interface SaropaSessionContext {
     readonly extensionVersion: string;
     readonly os: string;
     readonly workspaceFolder: vscode.WorkspaceFolder;
-    readonly devEnvironment?: {
-        readonly gitBranch: string;
-        readonly gitCommit: string;
-        readonly gitDirty: boolean;
-        readonly gitRemote: string;
-        readonly nodeVersion: string;
-        readonly workspaceType: 'single' | 'multi-root' | 'none';
-        readonly workspaceTrusted: boolean;
-        readonly remoteName: string;
-        readonly cpuCount: number;
-        readonly totalMemoryMb: number;
-        readonly debugExtensions: readonly string[];
-    };
+    /** Git and machine details. Informational, not a stable contract. */
+    readonly devEnvironment?: unknown;
 }
 
 export interface SaropaIntegrationContext {
     readonly sessionContext: SaropaSessionContext;
     readonly workspaceFolder: vscode.WorkspaceFolder;
-    /** Internal settings snapshot. Not a stable contract. */
-    readonly config: unknown;
-    /** The "Saropa Log Capture" output channel. */
+    readonly config: SaropaCaptureConfigSnapshot;
+    /** The "Saropa Capture" output channel. */
     readonly outputChannel: vscode.OutputChannel;
+    /** Saropa Capture's own extension context; not set at session end. */
     readonly extensionContext?: vscode.ExtensionContext;
 }
 
@@ -408,21 +482,40 @@ export interface SaropaIntegrationEndContext extends SaropaIntegrationContext {
     readonly debugProcessId?: number;
 }
 
+export interface SaropaHeaderContribution {
+    readonly kind: 'header';
+    readonly lines: readonly string[];
+}
+
+export interface SaropaMetaContribution {
+    readonly kind: 'meta';
+    readonly key: string;
+    readonly payload: unknown;
+}
+
+export interface SaropaSidecarContribution {
+    readonly kind: 'sidecar';
+    readonly filename: string;
+    readonly content: string | Uint8Array;
+    readonly contentType?: 'utf8' | 'json';
+}
+
 export type SaropaContribution =
-    | { readonly kind: 'header'; readonly lines: readonly string[] }
-    | { readonly kind: 'meta'; readonly key: string; readonly payload: unknown }
-    | {
-        readonly kind: 'sidecar';
-        readonly filename: string;
-        readonly content: string | Uint8Array;
-        readonly contentType?: 'utf8' | 'json';
-    };
+    | SaropaHeaderContribution
+    | SaropaMetaContribution
+    | SaropaSidecarContribution;
+
+export interface SaropaStreamingWriter {
+    writeLine(text: string, category: string, timestamp?: Date): void;
+}
 
 export interface SaropaIntegrationProvider {
     readonly id: string;
     isEnabled(context: SaropaIntegrationContext): boolean | Promise<boolean>;
     onSessionStartSync?(context: SaropaIntegrationContext): SaropaContribution[] | undefined;
     onSessionStartAsync?(context: SaropaIntegrationContext): Promise<SaropaContribution[] | undefined>;
+    onSessionStartStreaming?(context: SaropaIntegrationContext, writer: SaropaStreamingWriter): void;
+    onProcessId?(processId: number): void;
     onSessionEnd?(context: SaropaIntegrationEndContext): Promise<SaropaContribution[] | undefined>;
 }
 
@@ -448,18 +541,21 @@ export interface SaropaSignalDelta {
 }
 
 export interface SaropaLogCaptureApi {
-    readonly apiVersion: number; // 2 in the current release
+    readonly apiVersion: number; // 3 in the current release
     readonly onDidWriteLine: vscode.Event<SaropaLineEvent>;
     readonly onDidSplitFile: vscode.Event<SaropaSplitEvent>;
     readonly onDidStartSession: vscode.Event<SaropaSessionEvent>;
     readonly onDidEndSession: vscode.Event<SaropaSessionEvent>;
-    getSessionInfo(): SaropaSessionInfo | undefined;
-    writeLine(text: string, options?: WriteLineOptions): void;
-    insertMarker(text?: string): string | undefined;
+    getSessionInfo(sessionId?: string): SaropaSessionInfo | undefined;
+    /** Returns undefined on hosts older than apiVersion 3. */
+    writeLine(text: string, options?: WriteLineOptions): SaropaWriteLineOutcome;
+    /** apiVersion >= 3 only. */
+    writeLines(lines: readonly string[], options?: WriteLineOptions): SaropaWriteLineOutcome[];
+    insertMarker(text?: string, sessionId?: string): string | undefined;
     registerIntegrationProvider(provider: SaropaIntegrationProvider): vscode.Disposable;
     getDailySummary(date: string): Promise<SaropaDailySummary | undefined>;
     /** apiVersion >= 2 only. */
-    getSignalDelta?(sinceMarkerId: string, untilMarkerId?: string): Promise<SaropaSignalDelta | undefined>;
+    getSignalDelta(sinceMarkerId: string, untilMarkerId?: string): Promise<SaropaSignalDelta | undefined>;
 }
 ```
 
@@ -475,7 +571,32 @@ An integration provider returns `SaropaContribution` objects from its hooks. Wha
 | `onSessionStartAsync` | Right after the file is created (not awaited) | Yes, appended to the log as a block when it resolves | Yes, saved at session end | Ignored |
 | `onSessionEnd` | After the log file is closed (awaited) | Ignored | Yes | Yes |
 
-`isEnabled(context)` gates every hook. For `onSessionStartSync`, `isEnabled` must return a plain `boolean`: a `Promise` there counts as `false`. The async and end hooks accept either. A provider that throws or rejects is logged to the **Saropa Log Capture** output channel as `[<id>] <hook> failed: <message>` and skipped; it never breaks capture. Externally registered providers are not affected by `saropaCapture.integrations.adapters` (that list only gates built-in adapters), so put any on/off switch for your integration in your own `isEnabled`.
+Two more hooks return no contributions:
+
+- `onSessionStartStreaming(context, writer)` runs once the log file is open. Call `writer.writeLine(text, category, timestamp?)` to stream lines into that session, for example from a child process, and stop the source in `onSessionEnd`. Streamed lines skip exclusions, flood protection, and spam suppression.
+- `onProcessId(processId)` receives the debug target's process id when the debug adapter reports one. It is called on every registered provider that defines it, without consulting `isEnabled`.
+
+`isEnabled(context)` gates every hook except `onProcessId`, and may return a `boolean` or a `Promise<boolean>`. With an async answer, `onSessionStartSync` runs after the answer arrives and its header lines are appended to the log just after the initial header. Externally registered providers are not affected by `saropaCapture.integrations.adapters` (that list only gates built-in adapters), so put any on/off switch for your integration in your own `isEnabled`.
+
+A hook that throws or rejects is skipped and does not affect capture or other providers. The error is logged to the **Saropa Capture** output channel as `[<id>] <hook> failed: <message>`; errors from `onProcessId` are ignored without a log entry.
+
+Header and `meta` results from the start hooks that arrive after the session has ended are discarded. `onSessionEnd` does not run when capture is turned off or the extension deactivates.
+
+```typescript
+let timer: ReturnType<typeof setInterval> | undefined;
+context.subscriptions.push(api.registerIntegrationProvider({
+    id: 'my-extension.heartbeat',
+    isEnabled: async () => true,
+    onSessionStartStreaming: (_ctx, writer) => {
+        timer = setInterval(() => writer.writeLine('[heartbeat] alive', 'my-extension'), 60_000);
+    },
+    onProcessId: (pid) => console.log(`Debug target pid ${pid}`),
+    onSessionEnd: async () => {
+        clearInterval(timer);
+        return undefined;
+    },
+}));
+```
 
 ### 5.1 Header lines
 
@@ -510,8 +631,7 @@ Stored in `<workspace>/<logDirectory>/.session-metadata.json`, a JSON map keyed 
 ```
 
 - An object payload is shallow-copied and given `capturedAt` (session end, epoch ms) and `sessionWindow` (`start` / `end`, epoch ms). Those two names overwrite any same-named fields in your payload.
-- A non-object payload (string, number, boolean) is wrapped as `{ "value": <payload>, "capturedAt": …, "sessionWindow": … }`.
-- An array payload is spread into an object with index keys (`{ "0": …, "1": … }`). Wrap arrays in an object (`{ items: [...] }`).
+- Any other payload (string, number, boolean, array) is wrapped as `{ "value": <payload>, "capturedAt": …, "sessionWindow": … }`.
 - If two contributions use the same `key`, the later one replaces the earlier one. Use a key unique to your extension (your extension name is a good choice).
 - The payload must survive `JSON.stringify`.
 
@@ -554,7 +674,7 @@ Rules, exactly as implemented:
 - **Extension whitelist (case-sensitive):** `ts tsx js jsx mjs cjs dart py java go rs rb cpp cc c h hh hpp cs swift kt kts scala php lua ex exs r R vue svelte m mm`. Any other extension (`.log`, `.json`, `.yaml`, `.md`, `.html`, `.css`, `.sh`, `.TS`, and so on) is never linked.
 - **Path characters:** letters, digits, `_`, `.`, `/`, `\`, `:`, `~`, `-`. A space or any other character ends the path, so paths containing spaces are not linked correctly (only the tail after the last space is taken).
 - **What precedes the path** must not be one of those path characters. Put a space, `(`, `"`, or `[` before it. `error:src/a.ts:3` is read as the path `error:src/a.ts`.
-- **URLs are skipped:** a match inside `http://host:8080/...` style text is not treated as a file.
+- **URLs are not treated as files:** neither `host:8080` nor `http://localhost:3000/static/main.js:12:5` becomes a file link. Print a workspace path to link to source.
 - **Clicking a link opens the file** at the line and column (line and column are 1-based):
   - Absolute paths starting with `/`, `\`, or a drive letter (`C:\...`, `C:/...`, UNC `\\server\share\...`) open that exact file.
   - `package:<name>/<rest>` (Dart) opens `<first workspace folder>/lib/<rest>`. Dependencies in the pub cache are not resolved.
@@ -589,7 +709,9 @@ file:///C:/src/a.ts:3                      (file:// URI)
 config/app.yaml:12                         (extension not in the whitelist)
 ```
 
-To make your own diagnostics clickable, print `<path relative to the workspace root or absolute>:<line>:<col>` with a space or parenthesis in front of it.
+API callers can also pass `sourcePath` and `sourceLine` to `writeLine()` (v3) instead of putting the location in the text.
+
+To make your own diagnostics clickable in the text, print `<path relative to the workspace root or absolute>:<line>:<col>` with a space or parenthesis in front of it.
 
 ### 6.2 Severity detection
 
@@ -677,8 +799,8 @@ Tags that are mostly digits, look like times, dates, or hex ids, are shorter tha
 ANSI codes are kept in the log file as-is. In the viewer:
 
 - **Foreground colors are ignored** (`30`–`37`, `39`, `90`–`97`). Color never changes severity; use the text rules above.
-- Rendered: bold (`1`), dim (`2`), italic (`3`), underline (`4`), their resets (`22`, `23`, `24`), background colors `40`–`47` and `100`–`107` (mapped to the VS Code terminal theme), background reset (`49`), and full reset (`0`).
-- 256-color and true-color sequences (`38;5;n`, `38;2;r;g;b`, `48;…`) are not supported. Their numbers are read as separate codes, so a component value such as `41` can set a background color. Use the basic codes above or none.
+- Rendered: bold (`1`), dim (`2`), italic (`3`), underline (`4`), their resets (`22`, `23`, `24`), background colors `40`–`47` and `100`–`107` (mapped to the VS Code terminal theme), 256-color and true-color backgrounds (`48;5;n`, `48;2;r;g;b`), background reset (`49`), and full reset (`0`).
+- 256-color and true-color foreground sequences (`38;5;n`, `38;2;r;g;b`) are consumed and ignored like other foreground colors.
 - Other CSI escape sequences (cursor movement, erase line) are removed.
 
 ### 6.5 Markers
@@ -708,13 +830,13 @@ Examples:
 
 ## 7. Apps outside VS Code (CLI, server, mobile)
 
-Saropa Log Capture runs only inside VS Code. It has **no network endpoint, socket, or HTTP ingest**, so a process cannot send logs to it directly. Options, best first:
+Saropa Capture runs only inside VS Code. It has **no network endpoint, socket, or HTTP ingest**, so a process cannot send logs to it directly. Options, best first:
 
 1. **Run it under the VS Code debugger.** Add a `launch.json` configuration for your runtime (Node, Python, Go, Dart/Flutter, .NET, Java, and so on) and start it with F5. Everything the debug adapter reports as output is captured with full metadata. Prefer the adapter's internal Debug Console option over the integrated or external terminal option for program output (for example `"console": "internalConsole"` where the adapter supports it).
-2. **Write a log file and tail it.** Have the process append to a file in the workspace (for example `logs/server.log`), list it in `saropaCapture.integrations.externalLogs.paths`, and add `externalLogs` to `saropaCapture.integrations.adapters`. Lines are saved as a sidecar of each debug session. A debug session must be running, but the logged process does not need to be the one being debugged.
-3. **Live view without a debug session.** Write `*.log` files in the workspace and use **Saropa Capture: Open Tailed File**. Viewer only; nothing is recorded as a session.
+2. **Write a log file and tail it.** Have the process append to a file in the workspace (for example `logs/server.log`), list it in `saropaCapture.integrations.externalLogs.paths`, and add `externalLogs` to `saropaCapture.integrations.adapters`. Lines are saved as a sidecar of each capture session. A capture session must be running (a debug session, or a standalone session opened through the API), but the logged process does not need to be the one being debugged.
+3. **Live view only.** Write `*.log` files in the workspace and use **Saropa Capture: Open Tailed File**. Viewer only; nothing is recorded as a session.
 4. **Android devices and emulators.** During a Dart/Flutter debug session (or with `adbLogcat` listed in `saropaCapture.integrations.adapters` for other debug types), `adb logcat` output streams into the main log. Use logcat levels (`Log.e`, `Log.w`, …) and stable tags.
-5. **Relay through an extension.** A companion VS Code extension can read your process's output however it likes (pipe, socket, file) and forward lines with `writeLine()` while a debug session is active.
+5. **Relay through an extension.** A companion VS Code extension can read your process's output however it likes (pipe, socket, file) and forward lines with `writeLine()`. No debug session is needed (v3).
 
 For all of these, follow the line formatting rules in [section 6](#6-formatting-log-lines) so severities and links are detected. Write paths relative to the workspace root or as absolute paths on the machine where VS Code's workspace lives; paths from another machine or container will not resolve on click.
 
@@ -746,13 +868,11 @@ import type {
 const SAROPA_ID = 'saropa.saropa-log-capture';
 const TAG = '[my-ext]';
 
-/** Lines produced while no capture session is active, flushed when one starts. */
-const pending: string[] = [];
 let api: SaropaLogCaptureApi | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
     const ext = vscode.extensions.getExtension<SaropaLogCaptureApi>(SAROPA_ID);
-    if (!ext) { return; } // Saropa Log Capture not installed: keep logging elsewhere.
+    if (!ext) { return; } // Saropa Capture not installed: keep logging elsewhere.
     api = ext.isActive ? ext.exports : await ext.activate();
     if (!api) { return; }
 
@@ -774,22 +894,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             },
         ],
     }));
-
-    // 2. Flush buffered lines when capture starts.
-    context.subscriptions.push(api.onDidStartSession(() => {
-        while (pending.length > 0) { write(pending.shift()!); }
-    }));
 }
 
-/** Log one line: into Saropa Log Capture when a session is active, otherwise buffer it. */
+/** Log one line. With nothing being captured, Saropa Capture (v3) opens a session for it. */
 export function log(message: string): void {
-    if (api?.getSessionInfo()?.fileUri) { write(message); return; }
-    pending.push(message);
-    if (pending.length > 1000) { pending.shift(); } // bounded buffer
-}
-
-function write(message: string): void {
-    api?.writeLine(`${TAG} ${message}`, { category: 'my-extension' });
+    if (!api) { return; }
+    const outcome = api.writeLine(`${TAG} ${message}`, { category: 'my-extension' });
+    // Only v3 reports an outcome; on older hosts it is undefined.
+    if (api.apiVersion >= 3 && outcome !== 'written' && outcome !== 'queued') {
+        console.warn(`${TAG} not captured (${outcome}): ${message}`);
+    }
 }
 
 // Usage:
@@ -814,15 +928,15 @@ In the live viewer that line is an error, `src/upload/client.ts:88:12` is clicka
 
 ## 9. Troubleshooting checklist
 
-1. **Is a debug session running?** Capture exists only during a debug session. `api.getSessionInfo()?.fileUri` must be set before `writeLine()` does anything.
-2. **Is the right debug session selected?** With several sessions, `writeLine()` targets the one selected in VS Code's debug UI.
-3. **Is capture on and not paused?** Check `saropaCapture.enabled` and the pause state.
+1. **What did `writeLine()` return?** (v3) The outcome names the reason a line was not written ([4.4](#44-methods)).
+2. **Is the line in another session's log?** Without `sessionId`, writes go to the focused debug session's capture, else the most recent capture.
+3. **Is capture on and not paused?** Check `saropaCapture.enabled` and the pause state. On hosts older than v3, a debug session must also be running.
 4. **Is the category dropped?** With `saropaCapture.captureAll` off, DAP categories outside `saropaCapture.categories` are dropped. The output channel names each dropped category once.
 5. **Is an exclusion hiding it?** Check `saropaCapture.exclusions`. The output channel names the matching pattern once.
 6. **Is it a flood or spam pattern?** Look for `[FLOOD SUPPRESSED …]` or `[SPAM SUPPRESSED …]` lines near where the output should be.
 7. **Is the program writing to a terminal instead of the Debug Console?** Switch the launch configuration to the internal console, or use routes D / E.
-8. **Turn on `saropaCapture.diagnosticCapture`** and open the **Saropa Log Capture** output channel. Every DAP event appears with its fate. A line missing from this trace never reached the extension.
-9. **Provider not contributing?** Look for `[<id>] … failed:` lines in the output channel. Make sure `isEnabled` returns a plain `boolean` if you use `onSessionStartSync`, and that your provider `id` is not already registered.
+8. **Turn on `saropaCapture.diagnosticCapture`** and open the **Saropa Capture** output channel. Every DAP event appears with its fate. A line missing from this trace never reached the extension.
+9. **Provider not contributing?** Look for `[<id>] … failed:` lines and for an `already registered` warning in the output channel.
 10. **Link not clickable?** Check the extension whitelist, spaces in the path, the character before the path, and that relative paths are relative to the first workspace folder ([6.1](#61-clickable-source-links)).
 11. **Wrong severity?** Use `Error:` or `[ERROR]` rather than lowercase `error:` (strict mode), or a head tag from [6.3](#63-tags).
 12. **Remote window and `getExtension()` returns no exports?** Your extension must run in the same (workspace) extension host.
@@ -831,15 +945,14 @@ In the live viewer that line is an error, `src/upload/client.ts:88:12` is clicka
 
 ## 10. Limitations
 
-- No capture without a VS Code debug session; the API cannot start, stop, or pause a capture session.
-- `writeLine()` drops lines silently when no session is active for the selected debug session; nothing is queued.
-- API-written lines cannot carry a structured source location; only text links work.
+- The API cannot stop or pause a capture session, and a debug capture cannot be started through it.
+- Writing needs an open workspace folder. Lines written while capture is paused or disabled are dropped, not queued.
+- `onDidEndSession` does not fire on deactivate, and providers' `onSessionEnd` does not run on deactivate or when capture is turned off.
 - No network, socket, or HTTP ingest; no structured or JSON log format for live capture.
 - External log and terminal output go to sidecar files, not the main log or live viewer stream.
 - Terminal capture depends on a proposed VS Code API and is skipped where it is unavailable.
 - Clicking a relative path resolves only against the first workspace folder; no search across folders, no pub-cache resolution for `package:` URIs, no `file://` URIs, no paths with spaces.
 - ANSI foreground colors are not rendered and never affect severity.
-- `onSessionStartSync` cannot be async; sidecar contributions are only honored from `onSessionEnd`.
-- The provider `id` must be unique; a duplicate registration is ignored without an error.
+- Sidecar contributions are only honored from `onSessionEnd`.
 - `getSignalDelta()` covers error, warning, and performance signals only, and marker ids do not survive a window reload.
 - The API is reachable only from extensions in the same extension host (workspace host in remote setups).
