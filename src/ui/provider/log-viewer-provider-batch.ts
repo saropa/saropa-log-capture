@@ -15,7 +15,7 @@ import { escapeHtml } from "../../modules/capture/ansi";
 import { buildLogLineHtmlWithOptionalDriftArgsDim } from "../../modules/db/drift-log-line-args-fold";
 import type { DiagnosticCache } from "../../modules/diagnostics/diagnostic-cache";
 import { LineData } from "../../modules/session/session-manager";
-import { linkifyBarePaths, linkifyRelativePaths } from "../../modules/source/source-linker";
+import { buildSourceLinkHtml, linkifyBarePaths, linkifyRelativePaths } from "../../modules/source/source-linker";
 import { type PendingLine } from "../viewer/viewer-file-loader";
 import { type ThreadDumpState, processLineForThreadDump, flushThreadDump } from "../viewer/viewer-thread-grouping";
 import * as helpers from "./viewer-provider-helpers";
@@ -81,6 +81,7 @@ export function buildPendingLineFromLineData(
         html = linkifyBarePaths(html);
         html = linkifyRelativePaths(html);
     }
+    html = appendExplicitSourceLink(html, data);
     const tier = helpers.classifyFrame(data.text);
     const fw = tier !== undefined ? tier !== 'flutter' : undefined;
     const qualityPercent = data.isMarker ? undefined : helpers.lookupQuality(data.text, tier);
@@ -97,6 +98,17 @@ export function buildPendingLineFromLineData(
         ...(lint?.errors ? { lintErrors: lint.errors } : {}),
         ...(lint?.warnings ? { lintWarnings: lint.warnings } : {}),
     };
+}
+
+/**
+ * Append the caller-supplied source location as a clickable link (public API `sourcePath` +
+ * `sourceLine`). Skipped when the text linkifier already produced a source link, so a line whose
+ * text names its own location does not show it twice.
+ */
+function appendExplicitSourceLink(html: string, data: LineData): string {
+    if (!data.linkSource || data.isMarker || !data.sourcePath || !data.sourceLine) { return html; }
+    if (html.includes('class="source-link"')) { return html; }
+    return `${html} ${buildSourceLinkHtml(data.sourcePath, data.sourceLine, data.sourceColumn)}`;
 }
 
 /** Append a pre-built line to the pending queue (per-viewer thread-dump state). */

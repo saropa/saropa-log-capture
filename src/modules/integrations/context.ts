@@ -6,7 +6,7 @@
 import * as vscode from 'vscode';
 import type { SessionContext } from '../capture/log-session-helpers';
 import type { SaropaLogCaptureConfig } from '../config/config';
-import type { IntegrationContext, IntegrationEndContext } from './types';
+import type { IntegrationConfig, IntegrationContext, IntegrationEndContext } from './types';
 
 /** Context passed to providers at session start (sync and async). */
 export function createIntegrationContext(
@@ -18,7 +18,9 @@ export function createIntegrationContext(
     return {
         sessionContext,
         workspaceFolder: sessionContext.workspaceFolder,
-        config,
+        // The config interface carries no index signature, so it needs this one widening to the
+        // public open-record view (see IntegrationConfig); no value changes, only its static type.
+        config: config as IntegrationConfig,
         outputChannel,
         extensionContext,
     };

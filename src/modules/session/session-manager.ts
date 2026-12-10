@@ -2,7 +2,6 @@ import * as vscode from 'vscode';
 import { getConfig, SaropaLogCaptureConfig } from '../config/config';
 import { SessionManager, DapOutputBody } from '../capture/tracker';
 import { LogSession } from '../capture/log-session';
-import { markerTextLineNumber } from '../capture/log-session-helpers';
 import { StatusBar } from '../../ui/shared/status-bar';
 import { KeywordWatcher } from '../features/keyword-watcher';
 import { FloodGuard } from '../capture/flood-guard';
@@ -30,7 +29,15 @@ import { runStartSequenceImpl, type StartSequenceDeps } from './session-manager-
 import { togglePauseOn, stopAllSessions } from './session-manager-actions';
 import type { ProjectIndexer } from '../project-indexer/project-indexer';
 import { getDefaultIntegrationRegistry } from '../integrations';
-export { LineData, LineListener, SplitListener };
+import {
+    resolveApiTarget, SessionLifecycleNotifier,
+    type ApiTarget, type ApiLineOptions, type SessionLifecycleListener,
+} from './session-manager-api';
+import { dapOwnerIds } from './standalone-session';
+import { insertMarkerIntoImpl, reserveMarkerIdImpl, findStandaloneEntry } from './session-manager-markers';
+import type { SaropaWriteLineOutcome } from '../../api-types';
+export { LineData, LineListener, SplitListener, SessionLifecycleListener };
+
 
 /**
  * Manages active debug log sessions, bridges DAP output to LogSession,
@@ -77,6 +84,8 @@ export class SessionManagerImpl implements SessionManager {
     private projectIndexer: ProjectIndexer | null = null;
     /** Observer for the write-time active-session line count; see setActiveLineCountObserver (M1). */
     private activeLineCountObserver?: (n: number) => void;
+    /** Raises SessionLifecycleListener callbacks (set by the public API bridge). */
+    private readonly lifecycle = new SessionLifecycleNotifier((m) => this.outputChannel.appendLine(m));
 
     constructor(
         private readonly statusBar: StatusBar,
@@ -122,6 +131,11 @@ export class SessionManagerImpl implements SessionManager {
 
     get activeSessionCount(): number { return this.ownerSessionIds.size; }
 
+    /** Register the observer for real capture start/stop (one listener: the public API bridge). */
+    setSessionLifecycleListener(listener: SessionLifecycleListener | undefined): void {
+        this.lifecycle.listener = listener;
+    }
+
     /** Write a message to the extension's output channel. */
     logToOutputChannel(message: string): void { this.outputChannel.appendLine(message); }
 
@@ -148,7 +162,9 @@ export class SessionManagerImpl implements SessionManager {
         if (!this.cachedConfig.enabled) { return; }
         const effectiveSessionId = resolveEffectiveSessionId(sessionId, {
             sessions: this.sessions,
-            ownerSessionIds: this.ownerSessionIds,
+            // The API's standalone session is not a debug session: debug-adapter output for an
+            // unknown id must never be routed into it (and must still trigger the late start).
+            ownerSessionIds: this.dapOwnerIdsView(),
             ownerSessionCreatedAt: this.ownerSessionCreatedAt,
             bufferingLoggedFor: this.bufferingLoggedFor,
             bufferTimeoutWarnedFor: this.bufferTimeoutWarnedFor,
@@ -159,7 +175,7 @@ export class SessionManagerImpl implements SessionManager {
             onOutputBufferedWithNoSession: this.onOutputBufferedWithNoSession,
             // Bug 034: thread the folder through so the multi-owner fallback can exclude
             // sessions opened for a different workspace folder.
-            getMostRecentOwnerSessionId: (wf) => this.getMostRecentOwnerSessionId(wf),
+            getMostRecentOwnerSessionId: (wf) => this.getMostRecentOwnerSessionId(wf, true),
         }, workspaceFolder);
         const counters = { categoryCounts: this.categoryCounts, floodSuppressedTotal: this.floodSuppressedTotal };
         processOutputEvent(
@@ -230,21 +246,58 @@ export class SessionManagerImpl implements SessionManager {
             setSessionStartTime: (v) => { this.sessionStartTime = v; },
             setFloodSuppressedTotal: (v) => { this.floodSuppressedTotal = v; },
         };
+        const wasOwner = this.ownerSessionIds.has(session.id);
         /* Re-sync cachedConfig to the snapshot the orchestrator started with,
            so subsequent event handlers see the same values. */
         this.cachedConfig = await runStartSequenceImpl(deps, session, context);
+        // Only a start that CREATED a LogSession for this id is a capture start; skipped
+        // (capture disabled) and aliased (child of a captured parent) starts are not.
+        const created = this.sessions.get(session.id);
+        if (!wasOwner && created && this.ownerSessionIds.has(session.id)) {
+            this.lifecycle.notify('started', session.id, created);
+        }
     }
 
     /** Stop and finalize a debug session's log file. */
     async stopSession(session: vscode.DebugSession): Promise<void> {
+        // Announce before finalizing so listeners still see the live file (same contract the
+        // public onDidEndSession always documented). Aliased children are not owners: no event.
+        const owned = this.getOwnedSession(session.id);
+        if (owned) { this.lifecycle.notify('ending', session.id, owned); }
         // Cast: buildStopSessionDeps expects public shape; we pass this (private fields match at runtime).
         await stopSessionImpl(session, buildStopSessionDeps(this as unknown as StopSessionDepsSource));
     }
 
-    /** Get the active LogSession for the current debug session. */
+    /**
+     * Get the active LogSession for the current debug session — or, when the focused debug
+     * session is not captured (or there is none), the public API's standalone session if one is
+     * open. That fallback is what lets Pause, Clear, Open and the viewer act on a capture that has
+     * no debug session behind it.
+     */
     getActiveSession(): LogSession | undefined {
         const active = vscode.debug.activeDebugSession;
-        return active ? this.sessions.get(active.id) : undefined;
+        const captured = active ? this.sessions.get(active.id) : undefined;
+        return captured ?? this.getStandaloneEntry()?.logSession;
+    }
+
+    /** The open standalone (API) session, if any. */
+    getStandaloneEntry(): ApiTarget | undefined {
+        return findStandaloneEntry(this.ownerSessionIds, this.sessions);
+    }
+
+    /** LogSession created by `debugSessionId` itself (not an alias), if still live. */
+    getOwnedSession(debugSessionId: string): LogSession | undefined {
+        return this.ownerSessionIds.has(debugSessionId) ? this.sessions.get(debugSessionId) : undefined;
+    }
+
+    /** Where a public API call with this `sessionId` (or none) lands; see resolveApiTarget. */
+    resolveApiTarget(sessionId?: string): ApiTarget | undefined {
+        return resolveApiTarget({
+            sessions: this.sessions,
+            ownerSessionIds: this.ownerSessionIds,
+            activeDebugSessionId: vscode.debug.activeDebugSession?.id,
+            mostRecentOwnerId: () => this.getMostRecentOwnerSessionId(undefined, false),
+        }, sessionId);
     }
 
     /** Last write time (ms since epoch) for the active session. */
@@ -259,63 +312,58 @@ export class SessionManagerImpl implements SessionManager {
     /** Check if a debug session already has an active log session. */
     hasSession(sessionId: string): boolean { return this.sessions.has(sessionId); }
 
-    /** Write one or more lines into the active log session (public API). */
-    writeLine(text: string, category: string, timestamp: Date): void {
-        const session = this.getActiveSession();
-        if (!session) { return; }
+    /**
+     * Write text into an already-resolved API target (public API). Returns the outcome so the
+     * caller learns why a line was not recorded instead of it vanishing.
+     */
+    writeLineTo(target: ApiTarget, text: string, options: ApiLineOptions): SaropaWriteLineOutcome {
         const counters = { categoryCounts: this.categoryCounts, floodSuppressedTotal: this.floodSuppressedTotal };
-        processApiWriteLine(
-            { config: this.cachedConfig, exclusionRules: this.exclusionRules, floodGuard: this.floodGuard, spamSuppressor: this.spamSuppressor },
+        const outcome = processApiWriteLine(
+            {
+                config: this.cachedConfig, exclusionRules: this.exclusionRules, floodGuard: this.floodGuard,
+                spamSuppressor: this.spamSuppressor, outputChannel: this.outputChannel,
+            },
             { counters, broadcastLine: (data) => this.broadcastLine(data) },
-            { session, text, category, timestamp },
+            { session: target.logSession, text, ...options },
         );
         this.floodSuppressedTotal = counters.floodSuppressedTotal;
+        return outcome;
     }
 
     /**
-     * Insert a visual marker into the active log session and return an opaque id usable with
+     * Insert a visual marker into a resolved session and return an opaque id usable with
      * {@link waitForMarkerPosition} (and the public `getSignalDelta` API) to correlate what happened
      * after this point.
      *
-     * `undefined` when no session is active (the same no-op as before this returned anything), and
-     * also when the session refuses the append — a stopped session or a dead write stream — since
-     * an id for a marker that will never be written could never resolve to a position.
+     * `reservedId` lets the API hand out an id BEFORE the session exists (a marker written while
+     * the standalone session is still opening); the reservation is bound to the session here.
+     *
+     * `undefined` when the session refuses the append — a stopped session or a dead write
+     * stream — since an id for a marker that will never be written could never resolve.
      */
-    insertMarker(customText?: string): string | undefined {
-        const active = vscode.debug.activeDebugSession;
-        const logSession = this.getActiveSession();
-        if (!active || !logSession) { return undefined; }
-        // The id is reserved synchronously because the caller needs it now, but its file position
-        // is only known once the append queue drains to the marker — `appendMarker` enqueues, it
-        // does not write. Reading `physicalLineCount`/`partNumber` here instead would be wrong by
-        // the whole queue backlog, and would name the wrong part outright if the queue splits the
-        // file before the marker lands, silently moving the getSignalDelta boundary.
-        const markerId = this.markerRegistry.record({
-            sessionKey: active.id,
-            baseFileName: logSession.baseFileName,
-            logDirUri: vscode.Uri.joinPath(logSession.fileUri, '..'),
-        });
-        const markerText = logSession.appendMarker(customText, (position) => {
-            this.markerRegistry.settle(markerId, {
-                partNumber: position.partNumber, physicalLineIndex: position.before,
-            });
-            // Broadcast from here, not from the enqueue below: until the block lands there is no
-            // line number to report and no guarantee it will ever be written at all.
-            this.broadcastLine({
-                text: markerText ?? '', isMarker: true, lineCount: logSession.lineCount,
-                physicalLineCount: markerTextLineNumber(position.before),
-                category: 'marker', timestamp: new Date(),
-                logFileUri: logSession.fileUri.fsPath,
-            });
-        });
-        if (!markerText) {
-            // Nothing was enqueued (session stopped, or the write stream is gone), so the id would
-            // never settle — don't hand the caller an id for a marker that does not exist.
-            this.markerRegistry.discard(markerId);
-            return undefined;
-        }
-        return markerId;
+    insertMarkerInto(target: ApiTarget, customText?: string, reservedId?: string): string | undefined {
+        return insertMarkerIntoImpl(
+            { markerRegistry: this.markerRegistry, broadcastLine: (data) => this.broadcastLine(data) },
+            target, { customText, reservedId },
+        );
     }
+
+    /** Insert a marker into the session the API resolves for `sessionId` (palette/viewer use none). */
+    insertMarker(customText?: string, sessionId?: string): string | undefined {
+        const target = this.resolveApiTarget(sessionId);
+        return target ? this.insertMarkerInto(target, customText) : undefined;
+    }
+
+    /**
+     * Reserve a marker id for a marker that will be written once its session opens. The owner
+     * fields are placeholders (never used for I/O) until insertMarkerInto binds the real ones.
+     */
+    reserveMarkerId(): string {
+        return reserveMarkerIdImpl(this.markerRegistry);
+    }
+
+    /** Drop a reservation whose marker can no longer be written (the session never opened). */
+    discardMarkerId(markerId: string): void { this.markerRegistry.discard(markerId); }
 
     /**
      * Resolve a marker id, waiting up to `timeoutMs` for a still-queued marker write to land.
@@ -349,6 +397,9 @@ export class SessionManagerImpl implements SessionManager {
 
     /** Stop all sessions (called on deactivate). */
     async stopAll(): Promise<void> {
+        // stopAll (deactivate, capture kill switch) ends every capture: announce each owner first
+        // so the public end event is not skipped on these paths.
+        this.lifecycle.notifyAllEnding(this.ownerSessionIds, this.sessions);
         await stopAllSessions({
             sessions: this.sessions,
             ownerSessionIds: this.ownerSessionIds,
@@ -372,8 +423,9 @@ export class SessionManagerImpl implements SessionManager {
         windowMs: number,
         workspaceFolder?: vscode.WorkspaceFolder,
     ): { sid: string; logSession: LogSession } | null {
+        // DAP-only path (aliasing a new debug session): never alias onto the API's standalone session.
         return getSingleRecentOwnerSessionImpl(
-            this.ownerSessionIds, this.ownerSessionCreatedAt, this.sessions, windowMs, workspaceFolder,
+            this.dapOwnerIdsView(), this.ownerSessionCreatedAt, this.sessions, windowMs, workspaceFolder,
         );
     }
 
@@ -381,8 +433,15 @@ export class SessionManagerImpl implements SessionManager {
         clearBufferTimeoutStateImpl(this.firstBufferTime, this.bufferTimeoutWarnedFor);
     }
 
-    private getMostRecentOwnerSessionId(workspaceFolder?: vscode.WorkspaceFolder): string | null {
-        return getMostRecentOwnerSessionIdImpl(this.ownerSessionIds, this.ownerSessionCreatedAt, this.sessions, workspaceFolder);
+    /** Newest owner; `dapOnly` excludes the standalone session (for debug-output routing). */
+    private getMostRecentOwnerSessionId(workspaceFolder: vscode.WorkspaceFolder | undefined, dapOnly: boolean): string | null {
+        const owners = dapOnly ? this.dapOwnerIdsView() : this.ownerSessionIds;
+        return getMostRecentOwnerSessionIdImpl(owners, this.ownerSessionCreatedAt, this.sessions, workspaceFolder);
+    }
+
+    /** Owner ids minus the standalone session; the live set itself when there is none (no copy per event). */
+    private dapOwnerIdsView(): Set<string> {
+        return this.getStandaloneEntry() ? dapOwnerIds(this.ownerSessionIds) : this.ownerSessionIds;
     }
 
     private broadcastLine(data: Omit<LineData, 'watchHits'>): void {

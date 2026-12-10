@@ -29,11 +29,11 @@ const noop = () => {};
 const noopProxy = new Proxy({}, { get: () => noop }) as Record<string, unknown>;
 
 /** Build minimal mock deps for applySessionStartedState. */
+// The public session-start event is raised by the session manager at the real capture start,
+// not by applySessionStartedState, so these deps no longer carry event callbacks.
 function makeDeps(workspaceState: MockMemento): {
     deps: DebugLifecycleDeps;
-    firedEvents: { sessionStart: unknown[] };
 } {
-    const firedEvents = { sessionStart: [] as unknown[] };
     const deps: DebugLifecycleDeps = {
         context: {
             workspaceState,
@@ -50,11 +50,9 @@ function makeDeps(workspaceState: MockMemento): {
         inlineDecorations: noopProxy as unknown as DebugLifecycleDeps['inlineDecorations'],
         refreshLogContext: async () => {},
         aiWatcher: noopProxy as unknown as DebugLifecycleDeps['aiWatcher'],
-        fireSessionStart: (e: unknown) => { firedEvents.sessionStart.push(e); },
-        fireSessionEnd: noop,
         sessionGroupTracker: noopProxy as unknown as DebugLifecycleDeps['sessionGroupTracker'],
     };
-    return { deps, firedEvents };
+    return { deps };
 }
 
 /** Build a minimal mock DebugSession. */
@@ -107,21 +105,6 @@ suite('applySessionStartedState', () => {
             false,
             'SESSION_PANEL_ROOT_KEY should remain absent',
         );
-    });
-
-    test('should fire sessionStart event with correct project name', () => {
-        const ws = new MockMemento();
-        const { deps, firedEvents } = makeDeps(ws);
-        const session = makeSession({
-            workspaceFolder: { name: 'contacts', uri: { fsPath: 'd:\\src\\contacts' } },
-        });
-
-        applySessionStartedState(deps, session);
-
-        assert.strictEqual(firedEvents.sessionStart.length, 1, 'should fire exactly one sessionStart');
-        const event = firedEvents.sessionStart[0] as Record<string, unknown>;
-        assert.strictEqual(event['projectName'], 'contacts');
-        assert.strictEqual(event['debugSessionId'], 'test-session-1');
     });
 
     test('should refresh historyProvider after clearing override', () => {

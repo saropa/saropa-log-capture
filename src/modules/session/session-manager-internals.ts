@@ -18,6 +18,7 @@ import type { LineData, LineListener, SplitListener } from './session-event-bus'
 import type { EarlyOutputBuffer } from './session-event-bus';
 import type { SessionSetupResult } from './session-lifecycle-init';
 import { replayEarlyBuffer, replayAllOtherEarlyBuffers } from './session-manager-replay';
+import { isStandaloneSessionId } from './standalone-session';
 
 /**
  * Returns the single owner session if exactly one exists and was created within windowMs.
@@ -167,14 +168,19 @@ export function applyStartResult(
     state.setSessionStartTime(Date.now());
     state.setFloodSuppressedTotal(0);
     state.statusBar.show();
-    replayEarlyBuffer(state.earlyBuffer, session.id, state.onOutputEvent, state.outputChannel);
-    replayAllOtherEarlyBuffers({
-        earlyBuffer: state.earlyBuffer,
-        sessionId: session.id,
-        onOutput: state.onOutputEvent,
-        config: state.config,
-        outputChannel: state.outputChannel,
-    });
+    // The API's standalone session has no debug adapter, so there is no early output of its own,
+    // and other sessions' buffered debug output belongs to those debug sessions (they start
+    // their own capture) — replaying it here would put debug-adapter lines in the API's log.
+    if (!isStandaloneSessionId(session.id)) {
+        replayEarlyBuffer(state.earlyBuffer, session.id, state.onOutputEvent, state.outputChannel);
+        replayAllOtherEarlyBuffers({
+            earlyBuffer: state.earlyBuffer,
+            sessionId: session.id,
+            onOutput: state.onOutputEvent,
+            config: state.config,
+            outputChannel: state.outputChannel,
+        });
+    }
     state.clearBufferTimeoutState();
 }
 

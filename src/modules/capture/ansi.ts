@@ -77,7 +77,7 @@ export function escapeHtml(text: string): string {
  * Convert ANSI SGR escape codes to HTML span elements.
  * Text is HTML-escaped before conversion to prevent XSS.
  * Non-SGR ANSI codes are silently stripped.
- * Supports: reset, bold, dim, italic, underline, 16 background colors.
+ * Supports: reset, bold, dim, italic, underline, 16/256/truecolor background colors.
  * Foreground colors are intentionally dropped — see the top-of-file comment.
  */
 export function ansiToHtml(text: string): string {
@@ -132,15 +132,77 @@ function convertSgrCodes(raw: string): string {
     return parts.join('');
 }
 
-/** Apply a semicolon-separated list of SGR parameters to state. */
+/**
+ * Apply a semicolon-separated list of SGR parameters to state.
+ *
+ * Extended colors take several parameters: `38;5;n` / `48;5;n` (256-color) and
+ * `38;2;r;g;b` / `48;2;r;g;b` (truecolor). They used to be read one number at a time, so the
+ * color's own values were applied as SGR codes: `48;5;1` turned on bold, `38;5;4` underline,
+ * `38;2;1;2;3` bold + dim + italic, and 256-color backgrounds were never shown. Consuming the
+ * whole group keeps channel values from being misread as codes.
+ */
 function applySgrParams(state: AnsiState, paramStr: string): void {
     if (!paramStr || paramStr === '0') {
         resetState(state);
         return;
     }
-    for (const p of paramStr.split(';')) {
-        applySingleParam(state, parseInt(p, 10) || 0);
+    const codes = paramStr.split(';').map((p) => parseInt(p, 10) || 0);
+    for (let i = 0; i < codes.length; i++) {
+        const code = codes[i];
+        if (code === 38 || code === 48) {
+            const ext = readExtendedColor(codes, i + 1);
+            // Foreground stays deliberately unrendered (top-of-file comment); background is honored.
+            if (code === 48 && ext.color) { state.bg = ext.color; }
+            i += ext.consumed;
+            continue;
+        }
+        applySingleParam(state, code);
     }
+}
+
+/** Result of reading the parameters that follow a 38/48 extended-color introducer. */
+interface ExtendedColor {
+    /** CSS color, or undefined when the group was malformed. */
+    readonly color?: string;
+    /** How many parameters after the 38/48 belong to the group (skipped by the caller). */
+    readonly consumed: number;
+}
+
+/** Read `5;n` or `2;r;g;b` starting at `at`. Unknown modes consume only the mode number. */
+function readExtendedColor(codes: readonly number[], at: number): ExtendedColor {
+    const mode = codes[at];
+    if (mode === 5) {
+        const n = codes[at + 1];
+        return { color: n === undefined ? undefined : xterm256Color(n), consumed: Math.min(2, codes.length - at) };
+    }
+    if (mode === 2) {
+        const [r, g, b] = [codes[at + 1], codes[at + 2], codes[at + 3]];
+        const ok = r !== undefined && g !== undefined && b !== undefined;
+        return { color: ok ? `rgb(${clampByte(r)},${clampByte(g)},${clampByte(b)})` : undefined, consumed: Math.min(4, codes.length - at) };
+    }
+    return { consumed: mode === undefined ? 0 : 1 };
+}
+
+/** Clamp a channel value to 0-255 so a malformed sequence cannot emit invalid CSS. */
+function clampByte(v: number): number {
+    return Math.max(0, Math.min(255, v));
+}
+
+/**
+ * Map an xterm 256-color index to CSS. 0-15 reuse the theme-aware 16-color palette so they match
+ * the plain SGR codes; 16-231 are the 6x6x6 cube; 232-255 the gray ramp.
+ */
+function xterm256Color(n: number): string | undefined {
+    if (n < 0 || n > 255) { return undefined; }
+    if (n < 8) { return standardBg[40 + n]; }
+    if (n < 16) { return brightBg[100 + n - 8]; }
+    if (n >= 232) {
+        const gray = 8 + (n - 232) * 10;
+        return `rgb(${gray},${gray},${gray})`;
+    }
+    const idx = n - 16;
+    const level = (v: number): number => (v === 0 ? 0 : 55 + v * 40);
+    return `rgb(${level(Math.floor(idx / 36))},${level(Math.floor(idx / 6) % 6)},${level(idx % 6)})`;
 }
 
 /** Apply a single SGR parameter code to the current state. */

@@ -144,12 +144,11 @@ describe("SessionManagerImpl", () => {
     assert.ok(traces.some((m) => m.includes("dropped (exclusion") && m.includes("noise dropped")), "traces the dropped line + reason");
   });
 
-  it("writeLine should no-op when no active session exists", () => {
+  it("should resolve no API target when no session exists", () => {
     const mgr = makeSessionManager();
-    let captured = false;
-    mgr.addLineListener(() => { captured = true; });
-    mgr.writeLine("hello", "console", new Date());
-    assert.strictEqual(captured, false, "writeLine should not broadcast without an active session");
+    // API writes resolve their session first; with nothing captured there is no target, so
+    // nothing can be broadcast (the public API then opens a standalone session instead).
+    assert.strictEqual(mgr.resolveApiTarget(), undefined);
   });
 
   it("should filter by exclusion when captureAll is false", () => {

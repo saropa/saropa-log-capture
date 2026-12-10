@@ -76,7 +76,10 @@ function linkifyTextSegment(text: string): string {
         const line = groups[2] ?? groups[6];
         const col = groups[3] ?? groups[7];
         if (!filePath || !line) { return match; }
-        if (isUrlPort(match, text)) { return match; }
+        // The replace callback's trailing args are (offset, whole string); the offset is the
+        // match's REAL position, where indexOf(match) found the first occurrence instead.
+        const offset = groups[groups.length - 2] as unknown as number;
+        if (isInsideUrl(match, text, offset)) { return match; }
         const safePath = escapeHtml(filePath);
         const colAttr = col ? ` data-col="${col}"` : '';
         // Replace the path portion of the match with per-segment spans so each
@@ -124,14 +127,39 @@ function buildPathSegmentSpans(filePath: string): string {
     return spans.join('');
 }
 
-/** Reject matches that are actually URL port numbers (e.g. localhost:8080). */
-function isUrlPort(match: string, context: string): boolean {
-    const idx = context.indexOf(match);
-    if (idx <= 0) {
-        return false;
-    }
-    const before = context.slice(Math.max(0, idx - 10), idx);
-    return /\/\/[^/]*$/.test(before);
+/**
+ * True when a `file.ext:line` match is really part of a URL — a port (`localhost:8080`) or a
+ * served script with a line/column tail (`http://localhost:3000/static/main.js:12:5`).
+ *
+ * The old check only looked for `//` in the ten characters BEFORE the match. But the path
+ * character class includes `:` and `/`, so for a URL the match itself starts at the scheme
+ * (`http://localhost:3000/static/main.js:12:5` matched whole, at offset 0) and nothing came
+ * before it — the URL became a file link that opened nothing. Now the match plus the
+ * whitespace-delimited run before it is checked for a `scheme://`. `file://` is exempt: it
+ * names a local file, so linking it is correct.
+ */
+function isInsideUrl(match: string, context: string, offset: number): boolean {
+    const start = offset >= 0 ? offset : context.indexOf(match);
+    const before = context.slice(0, Math.max(0, start));
+    const tokenStart = Math.max(before.lastIndexOf(' '), before.lastIndexOf('\t')) + 1;
+    const token = before.slice(tokenStart) + match;
+    const scheme = /([a-z][a-z0-9+.-]*):\/\//i.exec(token);
+    if (scheme) { return scheme[1].toLowerCase() !== 'file'; }
+    // Scheme-less authority (`//host:port/...`) right before the match.
+    return /\/\/[^/\s]*$/.test(before.slice(-10));
+}
+
+/**
+ * Build the explicit link the viewer shows for a line whose writer supplied its source location
+ * (public API `sourcePath`/`sourceLine`). Same `source-link` anchor and data attributes the text
+ * linkifier produces, so the existing click-to-open handler works unchanged; the label is the
+ * file name plus line (and column) to keep the row short.
+ */
+export function buildSourceLinkHtml(filePath: string, line: number, col?: number): string {
+    const name = filePath.split(/[\\/]/).pop() || filePath;
+    const colAttr = col !== undefined ? ` data-col="${col}"` : '';
+    const label = col !== undefined ? `${name}:${line}:${col}` : `${name}:${line}`;
+    return `<a class="source-link" data-path="${escapeHtml(filePath)}" data-line="${line}"${colAttr}>${escapeHtml(label)}</a>`;
 }
 
 /**
@@ -273,8 +301,8 @@ export function extractSourceReference(text: string): SourceReference | undefine
         return undefined;
     }
 
-    // Check if this is a URL port
-    if (isUrlPort(match[0], text)) {
+    // Reject URL ports and URL-hosted scripts (see isInsideUrl).
+    if (isInsideUrl(match[0], text, match.index)) {
         return undefined;
     }
 

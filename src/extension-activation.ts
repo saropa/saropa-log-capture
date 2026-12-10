@@ -36,7 +36,7 @@ import { AiWatcher } from './modules/ai/ai-watcher';
 import { formatAiEntry, filterAiEntries } from './modules/ai/ai-line-formatter';
 import { registerAllIntegrations } from './activation-integrations';
 import { createApi } from './api';
-import type { SaropaLogCaptureApi, SaropaSessionEvent } from './api-types';
+import type { SaropaLogCaptureApi } from './api-types';
 import { CollectionStore } from './modules/collection/collection-store';
 import { disposeCollectionPanel } from './ui/collection/collection-panel';
 import { setupWebviewProviders, registerNoRestoreSerializers } from './activation-providers';
@@ -61,8 +61,6 @@ import { registerScreenshotCapture } from './modules/screenshot/screenshot-wirin
 export interface ActivationRefs {
     readonly api: SaropaLogCaptureApi;
     readonly disposeApi: () => void;
-    readonly fireSessionStart: (event: SaropaSessionEvent) => void;
-    readonly fireSessionEnd: (event: SaropaSessionEvent) => void;
     sessionManager: SessionManagerImpl;
     projectIndexer: ProjectIndexer | null;
     popOutPanel: PopOutPanel;
@@ -360,7 +358,7 @@ export function runActivation(context: vscode.ExtensionContext, outputChannel: v
     // (that would churn four interfaces for one optional hook); the module-level holder is the
     // sanctioned workaround.
     setRetentionGroupContext({ getActiveGroupId: () => sessionGroupTracker.getActiveGroupId() });
-    registerDebugLifecycle({ context, sessionManager, broadcaster, historyProvider, inlineDecorations, viewerProvider, refreshLogContext, aiWatcher, fireSessionStart: apiHandle.fireSessionStart, fireSessionEnd: apiHandle.fireSessionEnd, sessionGroupTracker });
+    registerDebugLifecycle({ context, sessionManager, broadcaster, historyProvider, inlineDecorations, viewerProvider, refreshLogContext, aiWatcher, standalone: apiHandle.standalone, sessionGroupTracker });
     registerCommands({
         context,
         sessionManager,
@@ -414,8 +412,6 @@ export function runActivation(context: vscode.ExtensionContext, outputChannel: v
     return {
         api: apiHandle.api,
         disposeApi: apiHandle.dispose,
-        fireSessionStart: apiHandle.fireSessionStart,
-        fireSessionEnd: apiHandle.fireSessionEnd,
         sessionManager,
         projectIndexer,
         popOutPanel,

@@ -9,6 +9,7 @@ import { cleanupDeletedSessionMetadata } from './modules/session/session-metadat
 import { updateLastViewed } from './ui/provider/viewer-provider-helpers';
 import { downloadAndLoadUrl, isDownloadableUrl } from './ui/provider/viewer-url-log';
 import type { CaptureToggleStatusBar } from './ui/shared/capture-toggle-status-bar';
+import { getStandaloneCapture } from './api-standalone';
 
 /** Show a native file picker scoped to the configured log file types, defaulting to the
  *  log directory. Returns the chosen file URI, or undefined if the user cancelled. */
@@ -87,7 +88,12 @@ export function sessionLifecycleCommands(
         }),
         vscode.commands.registerCommand('saropaCapture.stop', async () => {
             const active = vscode.debug.activeDebugSession;
-            if (active) {
+            if (active && sessionManager.hasSession(active.id)) {
+                await sessionManager.stopSession(active);
+            } else if (await getStandaloneCapture()?.stop()) {
+                // The API's standalone capture (no debug session behind it) was finalized.
+            } else if (active) {
+                // Unchanged behavior for a focused but uncaptured debug session.
                 await sessionManager.stopSession(active);
             } else {
                 // bug_037: previously silent no-op — confirm there was nothing to stop.

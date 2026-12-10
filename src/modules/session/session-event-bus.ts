@@ -31,6 +31,15 @@ export interface LineData {
     readonly timestamp: Date;
     readonly sourcePath?: string;
     readonly sourceLine?: number;
+    /** 1-based column of `sourcePath`, when the writer knew it (API lines only today). */
+    readonly sourceColumn?: number;
+    /**
+     * Render `sourcePath:sourceLine` as an explicit clickable link after the text. Set only for
+     * public-API lines that passed a location: the text of such a line usually has no
+     * `file:line` in it for the viewer's text linkifier to find, so without this the location
+     * the caller supplied was invisible. DAP lines leave it unset to keep their rendering as-is.
+     */
+    readonly linkSource?: boolean;
     readonly watchHits?: string[];
     /**
      * Absolute path of the .log file this line was written to. Carried so the

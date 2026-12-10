@@ -13,7 +13,7 @@ import type { LogViewerProvider } from './ui/provider/log-viewer-provider';
 import type { AiWatcher } from './modules/ai/ai-watcher';
 import { hasClaudeProject } from './modules/ai/ai-session-resolver';
 import { resolveAndPostCaptureSources } from './modules/integrations/capture-source-states';
-import type { SaropaSessionEvent } from './api-types';
+import type { StandaloneCapture } from './api-standalone';
 import { SESSION_PANEL_ROOT_KEY } from './ui/provider/viewer-handler-wiring';
 import type { SessionGroupTracker } from './modules/session/session-group-tracker';
 
@@ -26,8 +26,12 @@ export interface DebugLifecycleDeps {
     readonly viewerProvider: LogViewerProvider;
     readonly refreshLogContext: () => Promise<void>;
     readonly aiWatcher: AiWatcher;
-    readonly fireSessionStart: (event: SaropaSessionEvent) => void;
-    readonly fireSessionEnd: (event: SaropaSessionEvent) => void;
+    /**
+     * The public API's standalone (no debug session) capture. Optional so tests can omit it.
+     * The public onDidStartSession / onDidEndSession events are no longer fired from here: the
+     * session manager raises them at the real capture start/stop points.
+     */
+    readonly standalone?: StandaloneCapture;
     /** Session-group anchoring state machine \u2014 stamps groupIds on files around DAP session boundaries. */
     readonly sessionGroupTracker: SessionGroupTracker;
 }
@@ -44,7 +48,7 @@ export function applySessionStartedState(
     deps: DebugLifecycleDeps,
     session: vscode.DebugSession,
 ): void {
-    const { context, sessionManager, broadcaster, historyProvider, viewerProvider, aiWatcher, fireSessionStart, sessionGroupTracker } = deps;
+    const { context, sessionManager, broadcaster, historyProvider, viewerProvider, aiWatcher, sessionGroupTracker } = deps;
     const activeSession = sessionManager.getActiveSession();
     const filename = sessionManager.getActiveFilename();
     if (filename) { broadcaster.setFilename(filename); }
@@ -90,18 +94,16 @@ export function applySessionStartedState(
     context.workspaceState.update(SESSION_PANEL_ROOT_KEY, undefined);
     historyProvider.setActiveUri(activeSession?.fileUri);
     historyProvider.refresh();
-    fireSessionStart({
-        debugSessionId: session.id,
-        debugAdapterType: session.type,
-        projectName: session.workspaceFolder?.name ?? 'Unknown',
-        fileUri: activeSession?.fileUri,
-    });
     startAiWatcherIfEnabled(cfg, session, aiWatcher).catch(() => {});
 }
 
 /** Register onDidStartDebugSession and onDidTerminateDebugSession handlers. */
 export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
-    const { context, sessionManager, broadcaster, historyProvider, inlineDecorations, viewerProvider: _viewerProvider, refreshLogContext, aiWatcher, fireSessionStart: _fireSessionStart, fireSessionEnd, sessionGroupTracker } = deps;
+    const { context, sessionManager, broadcaster, sessionGroupTracker } = deps;
+    deps.standalone?.setHost({
+        start: (s) => startStandaloneCapture(deps, s),
+        finish: (s, resetUi) => finishStandaloneCapture(deps, s, resetUi),
+    });
 
     // When output is buffered and no log session exists (e.g. Dart/Cursor never fired onDidStartDebugSession),
     // try to start capture using the active debug session so dart run and similar still get logs.
@@ -113,7 +115,7 @@ export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
         if (!active) { return; }
         if (lateStartTriggered.has(active.id)) { return; }
         lateStartTriggered.add(active.id);
-        void sessionManager.startSession(active, context).then(() => {
+        void startDebugCapture(deps, active).then(() => {
             broadcaster.setPaused(false);
             applySessionStartedState(deps, active);
         }).catch(() => { /* avoid unhandled rejection if startSession fails */ });
@@ -123,7 +125,7 @@ export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
         vscode.debug.onDidStartDebugSession(async (session) => {
             try {
                 broadcaster.setPaused(false);
-                await sessionManager.startSession(session, context);
+                await startDebugCapture(deps, session);
                 applySessionStartedState(deps, session);
                 // Refresh the Filters-panel capture-source status now that a session is live —
                 // this is what flips adb Logcat from "on" to "streaming (device)" or "idle".
@@ -137,14 +139,10 @@ export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
         }),
         vscode.debug.onDidTerminateDebugSession(async (session) => {
             lateStartTriggered.delete(session.id);
-            // Fire API event before stopping so fileUri is still valid for consumers.
+            // An uncaptured debug session ending while the API's standalone capture runs must not
+            // reset the viewer or close the standalone session's group: neither belongs to it.
+            if (!sessionManager.hasSession(session.id) && sessionManager.getStandaloneEntry()) { return; }
             const ending = sessionManager.getActiveSession();
-            fireSessionEnd({
-                debugSessionId: session.id,
-                debugAdapterType: session.type,
-                projectName: session.workspaceFolder?.name ?? 'Unknown',
-                fileUri: ending?.fileUri,
-            });
             // Close the session group before stopSession() runs \u2014 the sweep re-scans the log
             // directory to catch sidecars that integration providers wrote during the session
             // (e.g. adb-logcat.ts:onSessionEnd creates `.logcat.log` at this moment).
@@ -154,14 +152,7 @@ export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
             }
             // Session end: stop session, clear broadcaster/history/decorations, update nav.
             await sessionManager.stopSession(session);
-            broadcaster.setSessionActive(false);
-            // Session ended: revert the capture-source status to its configured ('on'/'off') state.
-            void resolveAndPostCaptureSources((m) => broadcaster.postToWebview(m));
-            historyProvider.setActiveUri(undefined);
-            historyProvider.refresh();
-            inlineDecorations.clearAll();
-            refreshLogContext().catch(() => {});
-            aiWatcher.stop();
+            resetViewerAfterStop(deps);
         }),
     );
 
@@ -178,16 +169,72 @@ export function registerDebugLifecycle(deps: DebugLifecycleDeps): void {
  * and the log is invisible in the Logs panel.
  */
 function attachToExistingSession(deps: DebugLifecycleDeps): void {
-    const { context, sessionManager, broadcaster } = deps;
+    const { sessionManager, broadcaster } = deps;
     const active = vscode.debug.activeDebugSession;
     if (!active) { return; }
     if (sessionManager.hasSession(active.id)) { return; }
     // Mark as late-start so the buffered-output callback doesn't race with us.
     lateStartTriggered.add(active.id);
-    void sessionManager.startSession(active, context).then(() => {
+    void startDebugCapture(deps, active).then(() => {
         broadcaster.setPaused(false);
         applySessionStartedState(deps, active);
     }).catch(() => { /* startSession logs its own errors */ });
+}
+
+/** Viewer/history state after a capture stops (shared by debug terminate and standalone Stop). */
+function resetViewerAfterStop(deps: DebugLifecycleDeps): void {
+    const { broadcaster, historyProvider, inlineDecorations, refreshLogContext, aiWatcher } = deps;
+    broadcaster.setSessionActive(false);
+    // Session ended: revert the capture-source status to its configured ('on'/'off') state.
+    void resolveAndPostCaptureSources((m) => broadcaster.postToWebview(m));
+    historyProvider.setActiveUri(undefined);
+    historyProvider.refresh();
+    inlineDecorations.clearAll();
+    refreshLogContext().catch(() => {});
+    aiWatcher.stop();
+}
+
+/**
+ * Start capture for a real debug session. Brackets the start for the standalone controller (API
+ * writes queued meanwhile wait and then land in this debug session), and once the debug session
+ * is captured, finalizes the API's standalone session so default API writes have one home.
+ */
+async function startDebugCapture(deps: DebugLifecycleDeps, session: vscode.DebugSession): Promise<void> {
+    const { sessionManager, context, standalone } = deps;
+    standalone?.beginDebugStart();
+    try {
+        await sessionManager.startSession(session, context);
+        if (sessionManager.hasSession(session.id)) { void standalone?.yieldToDebug(); }
+    } finally {
+        standalone?.endDebugStart();
+    }
+}
+
+/** StandaloneHost.start: same start pipeline and viewer state as a debug capture. */
+async function startStandaloneCapture(deps: DebugLifecycleDeps, session: vscode.DebugSession): Promise<void> {
+    const { sessionManager, context, broadcaster } = deps;
+    await sessionManager.startSession(session, context);
+    if (!sessionManager.getOwnedSession(session.id)) { return; }
+    broadcaster.setPaused(false);
+    applySessionStartedState(deps, session);
+    void resolveAndPostCaptureSources((m) => broadcaster.postToWebview(m));
+}
+
+/**
+ * StandaloneHost.finish: stop and finalize the standalone session. `stopSession` is called
+ * FIRST and synchronously so the session leaves the manager's maps before any await (a debug
+ * capture taking over must not see it); the session group is closed afterwards.
+ */
+async function finishStandaloneCapture(
+    deps: DebugLifecycleDeps,
+    session: vscode.DebugSession,
+    resetUi: boolean,
+): Promise<void> {
+    const owned = deps.sessionManager.getOwnedSession(session.id);
+    const stopping = deps.sessionManager.stopSession(session);
+    if (owned) { await deps.sessionGroupTracker.onDapSessionEnd(owned.fileUri).catch(() => {}); }
+    await stopping;
+    if (resetUi) { resetViewerAfterStop(deps); }
 }
 
 async function startAiWatcherIfEnabled(

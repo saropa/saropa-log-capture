@@ -6,6 +6,7 @@
 import type * as vscode from 'vscode';
 import type { SessionContext } from '../capture/log-session-helpers';
 import type { SaropaLogCaptureConfig } from '../config/config';
+import type { SaropaCaptureConfigSnapshot } from '../../api-types';
 
 /** Header lines to append to the context header (sync at session start only). */
 export interface HeaderContribution {
@@ -24,7 +25,11 @@ export interface MetaContribution {
 export interface SidecarContribution {
     readonly kind: 'sidecar';
     readonly filename: string;
-    readonly content: string | Buffer;
+    /**
+     * Uint8Array (not Buffer) so this stays structurally identical to the public
+     * SaropaSidecarContribution, which must compile without @types/node. A Buffer is a Uint8Array.
+     */
+    readonly content: string | Uint8Array;
     readonly contentType?: 'utf8' | 'json';
 }
 
@@ -33,11 +38,20 @@ export type Contribution =
     | MetaContribution
     | SidecarContribution;
 
+/** Settings snapshot handed to providers: typed for built-ins, open-record for public consumers. */
+export type IntegrationConfig = SaropaLogCaptureConfig & SaropaCaptureConfigSnapshot;
+
 /** Context passed to providers at session start. */
 export interface IntegrationContext {
     readonly sessionContext: SessionContext;
     readonly workspaceFolder: vscode.WorkspaceFolder;
-    readonly config: SaropaLogCaptureConfig;
+    /**
+     * Internal providers read typed settings; the intersection with the public open-record type
+     * keeps this context assignable to the public SaropaIntegrationContext, so a provider
+     * registered through the public API accepts the contexts the registry builds. (An interface is
+     * not assignable to an index-signature type on its own, hence the intersection.)
+     */
+    readonly config: IntegrationConfig;
     readonly outputChannel: vscode.OutputChannel;
     /** Optional extension context for SecretStorage (e.g. build/CI tokens). */
     readonly extensionContext?: vscode.ExtensionContext;

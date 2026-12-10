@@ -69,6 +69,19 @@ export class MarkerRegistry {
         return id;
     }
 
+    /**
+     * Attach an id reserved with placeholder owner fields (a marker requested while the public
+     * API's standalone session was still opening) to the session it was finally written to.
+     * Until then the id resolves without a position, so getSignalDelta waits for it like any
+     * other still-queued marker. False if the id is gone (evicted or discarded).
+     */
+    bind(id: string, fields: Omit<MarkerRecord, 'id' | 'timestampMs' | 'position'>): boolean {
+        const existing = this.markers.get(id);
+        if (!existing) { return false; }
+        this.markers.set(id, { ...existing, ...fields });
+        return true;
+    }
+
     /** Record where a previously reserved marker actually landed, and release any waiters. */
     settle(id: string, position: MarkerPosition): void {
         const existing = this.markers.get(id);

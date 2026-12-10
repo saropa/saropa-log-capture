@@ -13,6 +13,7 @@ import { SpamSuppressor, SpamFlush } from '../capture/spam-suppressor';
 import { ExclusionRule, testExclusion, findExclusionMatch } from '../features/exclusion-matcher';
 import { DapMessage, DapDirection, formatDapMessage } from '../capture/dap-formatter';
 import { LineData, EarlyOutputBuffer } from './session-event-bus';
+import type { SaropaWriteLineOutcome } from '../../api-types';
 
 /** Read-only dependencies for output event processing. */
 export interface OutputEventDeps {
@@ -50,6 +51,13 @@ interface BroadcastableLine {
     readonly sourceLocation?: SourceLocation;
     readonly sourcePath?: string;
     readonly sourceLine?: number;
+    readonly sourceColumn?: number;
+    /**
+     * True only for API lines whose caller supplied a path + line. DAP lines carry
+     * `sourcePath` too (e.g. every Node console.log), but they keep their existing rendering; the
+     * explicit link is what an API caller asked for by passing a location.
+     */
+    readonly linkSource?: boolean;
 }
 
 /**
@@ -82,6 +90,10 @@ function broadcastOnWrite(session: LogSession, target: OutputEventTarget, line: 
             category: line.category, timestamp: line.timestamp,
             logFileUri: session.fileUri.fsPath,
             sourcePath: line.sourcePath, sourceLine: line.sourceLine,
+            // An explicit column marks a caller-supplied location; carried so the viewer's link
+            // can land on the exact column, not just the line.
+            ...(line.sourceColumn !== undefined ? { sourceColumn: line.sourceColumn } : {}),
+            ...(line.linkSource ? { linkSource: true } : {}),
         }),
     });
 }
@@ -237,10 +249,13 @@ function traceOutcome(deps: OutputEventDeps, category: string, disposition: stri
 
 /** Dependencies for API writeLine processing (subset of OutputEventDeps). */
 export interface WriteLineDeps {
-    readonly config: Pick<SaropaLogCaptureConfig, 'enabled'>;
+    /** `diagnosticCapture` is optional so existing callers/tests that only gate on `enabled` still compile. */
+    readonly config: Pick<SaropaLogCaptureConfig, 'enabled'> & Partial<Pick<SaropaLogCaptureConfig, 'diagnosticCapture'>>;
     readonly exclusionRules: readonly ExclusionRule[];
     readonly floodGuard: FloodGuard;
     readonly spamSuppressor: SpamSuppressor;
+    /** Where the per-line outcome trace goes when `diagnosticCapture` is on. */
+    readonly outputChannel?: { appendLine(message: string): void };
 }
 
 /** Input data for a single API-written line. */
@@ -249,6 +264,12 @@ export interface WriteLineInput {
     readonly text: string;
     readonly category: string;
     readonly timestamp: Date;
+    /**
+     * Where the caller says the line came from. Rides the same `sourceLocation` the DAP path
+     * uses (so `includeSourceLocation` prefixes the file line) and the `sourcePath`/`sourceLine`
+     * broadcast fields (so the viewer can link it). API lines previously dropped it entirely.
+     */
+    readonly sourceLocation?: SourceLocation;
 }
 
 /**
@@ -256,49 +277,96 @@ export interface WriteLineInput {
  *
  * Unlike {@link processOutputEvent}, this skips the category whitelist
  * (API callers explicitly choose to write) and splits multi-line text.
+ *
+ * Returns what happened so the public `writeLine` can tell its caller instead of failing silently:
+ * `written` when at least one physical line was accepted, otherwise the first line's drop reason.
  */
 export function processApiWriteLine(
     deps: WriteLineDeps,
     target: OutputEventTarget,
     input: WriteLineInput,
-): void {
-    if (!deps.config.enabled) { return; }
+): SaropaWriteLineOutcome {
+    if (!deps.config.enabled) {
+        traceApiOutcome(deps, input, 'disabled');
+        return 'disabled';
+    }
     const normalized = input.text.replace(/[\r\n]+$/, '');
     const lines = normalized.includes('\n') ? normalized.split(/\r?\n/) : [normalized];
+    let first: SaropaWriteLineOutcome | undefined;
+    let anyWritten = false;
     for (const line of lines) {
-        writeOneLine(deps, target, { ...input, text: line });
+        const outcome = writeOneLine(deps, target, { ...input, text: line });
+        traceApiOutcome(deps, { ...input, text: line }, outcome);
+        first ??= outcome;
+        if (outcome === 'written') { anyWritten = true; }
     }
+    return anyWritten ? 'written' : (first ?? 'written');
 }
 
-/** Write a single line through the exclusion/flood/append/broadcast pipeline. */
+/** Write a single line through the exclusion/flood/append/broadcast pipeline, reporting its fate. */
 function writeOneLine(
     deps: WriteLineDeps,
     target: OutputEventTarget,
     input: WriteLineInput,
-): void {
+): SaropaWriteLineOutcome {
     const { session, text, category, timestamp } = input;
     // bug_011: same single-entry-point pause check as processOutputEvent — the API write-line
     // path pairs session.appendLine with target.broadcastLine too (directly, and via the flood
     // / spam summaries below), so it needs the identical guard to avoid showing paused lines
-    // in the viewer that are absent from the saved file.
-    if (session.state !== 'recording') { return; }
+    // in the viewer that are absent from the saved file. A stopped session is reported as
+    // `noSession`: it can never accept the line, which is what that outcome means to callers.
+    if (session.state !== 'recording') { return session.state === 'paused' ? 'paused' : 'noSession'; }
     if (text.length > 0) {
-        if (testExclusion(text, deps.exclusionRules)) { return; }
-        const floodResult = deps.floodGuard.check(text);
-        if (!floodResult.allow) { return; }
-        if (floodResult.suppressedCount) {
-            target.counters.floodSuppressedTotal += floodResult.suppressedCount;
-            const summary = `[FLOOD SUPPRESSED: ${floodResult.suppressedCount} identical messages]`;
-            broadcastOnWrite(session, target, { text: summary, category: 'system', timestamp });
-        }
-        const spamResult = deps.spamSuppressor.check(text, timestamp);
-        if (spamResult.flush) {
-            writeSpamSummary(session, target, spamResult.flush);
-        }
-        if (!spamResult.allow) { return; }
+        const dropped = applyLineGuards(deps, target, input);
+        if (dropped) { return dropped; }
     }
     target.counters.categoryCounts[category] = (target.counters.categoryCounts[category] ?? 0) + 1;
-    broadcastOnWrite(session, target, { text, category, timestamp });
+    const loc = input.sourceLocation;
+    broadcastOnWrite(session, target, {
+        text, category, timestamp, sourceLocation: loc,
+        sourcePath: loc?.path, sourceLine: loc?.line, sourceColumn: loc?.column,
+        linkSource: !!(loc?.path && loc.line),
+    });
+    return 'written';
+}
+
+/**
+ * Exclusion, flood and spam gates for one non-empty API line. Returns the drop outcome, or
+ * `undefined` when the line may be written. Flood/spam summaries are still written here because
+ * they describe EARLIER lines and must land even when the current line is dropped.
+ */
+function applyLineGuards(
+    deps: WriteLineDeps,
+    target: OutputEventTarget,
+    input: WriteLineInput,
+): SaropaWriteLineOutcome | undefined {
+    const { session, text, timestamp } = input;
+    if (testExclusion(text, deps.exclusionRules)) { return 'excluded'; }
+    const floodResult = deps.floodGuard.check(text);
+    if (!floodResult.allow) { return 'floodSuppressed'; }
+    if (floodResult.suppressedCount) {
+        target.counters.floodSuppressedTotal += floodResult.suppressedCount;
+        const summary = `[FLOOD SUPPRESSED: ${floodResult.suppressedCount} identical messages]`;
+        broadcastOnWrite(session, target, { text: summary, category: 'system', timestamp });
+    }
+    const spamResult = deps.spamSuppressor.check(text, timestamp);
+    if (spamResult.flush) {
+        writeSpamSummary(session, target, spamResult.flush);
+    }
+    return spamResult.allow ? undefined : 'spamSuppressed';
+}
+
+/**
+ * API counterpart of {@link traceOutcome}: with `diagnosticCapture` on, log each API line's fate
+ * so "my writeLine call shows nothing" is diagnosable from the output channel alone.
+ */
+function traceApiOutcome(deps: WriteLineDeps, input: Pick<WriteLineInput, 'text' | 'category'>, outcome: SaropaWriteLineOutcome): void {
+    if (!deps.config.diagnosticCapture) { return; }
+    const text = input.text;
+    const snippet = text.length > diagnosticSnippetMax ? `${text.slice(0, diagnosticSnippetMax)}…` : text;
+    deps.outputChannel?.appendLine(
+        `Capture diagnostic: API writeLine category="${input.category}" -> ${outcome} | "${snippet}"`,
+    );
 }
 
 /** Process a verbose DAP protocol message — record it in the log file. */
