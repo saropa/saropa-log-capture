@@ -27,6 +27,16 @@ cspell:disable
 
 ---
 
+## [Unreleased]
+
+Other apps and extensions now have one guide that explains how to get their logs captured, with metadata and clickable file links.
+
+### Added
+
+- `EXTENSION_API.md`: a self-contained integration guide covering every capture route, the full extension API with copy-paste types, session metadata and sidecar files, the exact formats that become clickable source links, how severity and tags are detected, options for apps outside VS Code, and a troubleshooting checklist. Linked from the README's Extension API section
+
+---
+
 ## [9.10.0]
 
 Problem reports from Saropa Translate are now recognized, host notifications speak the user's language instead of hard-coded English, and nine translation-pipeline bugs are fixed. [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-10-0)

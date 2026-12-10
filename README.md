@@ -307,7 +307,9 @@ See [plans/guides/source-logger-best-practices.md](plans/guides/source-logger-be
 
 ## Extension API
 
-Other VS Code extensions can consume a typed API from Saropa Capture:
+Other VS Code extensions can consume a typed API from Saropa Capture.
+
+**Integration guide:** [EXTENSION_API.md](EXTENSION_API.md) is a single self-contained document to send to developers of other apps and extensions. It covers every capture route, the full API with types, session metadata and sidecar files, and the exact line formats that produce clickable file links and severity levels.
 
 ```typescript
 import * as vscode from 'vscode';
@@ -440,6 +442,7 @@ The extension ships localized UI strings for 10 locales: Chinese (Simplified & T
 | --- | --- |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Developer setup, code standards, and how to contribute |
 | [CHANGELOG.md](CHANGELOG.md) | Version history and release notes |
+| [EXTENSION_API.md](EXTENSION_API.md) | Integration guide and extension API for other apps and extensions |
 | [ROADMAP.md](ROADMAP.md) | Pointer to the plans folder, where feature plans live |
 | [plans/guides/configuration.md](plans/guides/configuration.md) | Full settings reference |
 | [plans/guides/style-guide.md](plans/guides/style-guide.md) | Code style conventions and patterns |
