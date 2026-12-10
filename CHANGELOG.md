@@ -27,13 +27,36 @@ cspell:disable
 
 ---
 
-## [Unreleased]
+## [9.11.0] - Unreleased
 
-Other apps and extensions now have one guide that explains how to get their logs captured, with metadata and clickable file links.
+Other extensions can now send their output to Saropa Capture without a debug run, attach clickable file links to it, and find out whether each line was captured, with a new guide that explains how. [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-11-0)
 
 ### Added
 
 - `EXTENSION_API.md`: a self-contained integration guide covering every capture route, the full extension API with copy-paste types, session metadata and sidecar files, the exact formats that become clickable source links, how severity and tags are detected, options for apps outside VS Code, and a troubleshooting checklist. Linked from the README's Extension API section
+- The extension API now works with no debug session running: the first line or marker opens its own log, which appears in the log viewer and Logs list like any other. It closes when you run Stop, when a debug capture starts, when capture is switched off, or when VS Code shuts down
+- Lines written through the API can carry a source file, line, and column (`sourcePath`, `sourceLine`, `sourceColumn`), shown as a clickable link in the log viewer and written to the file when `includeSourceLocation` is on
+- `writeLine` now reports what happened to the line: `written`, `queued`, `noSession`, `disabled`, `paused`, `excluded`, `floodSuppressed`, or `spamSuppressed`
+- New `writeLines` method writes a batch of lines in one call and returns one result per line
+- `writeLine`, `writeLines`, `insertMarker`, and `getSessionInfo` can target a specific debug session by ID, and `getSessionInfo` now returns that ID as `debugSessionId`
+
+### Changed
+
+- The extension API is now `apiVersion` 3. JavaScript written for version 2 keeps working; check `api.apiVersion >= 3` before using the new features
+- TypeScript consumers may need small updates: `writeLine` returns a result instead of `void` (affects mocks and other implementations of the interface), and values read from an integration provider's `context.config` are now `unknown` and must be narrowed before use
+- The API type definitions no longer import internal files, so `api-types.ts` can be copied straight into another extension. It now also declares the `onSessionStartStreaming` and `onProcessId` provider hooks
+- `getDailySummary` now covers every workspace folder instead of only the first, and caches each day's result until the logs or settings change
+
+### Fixed
+
+- The API's log start and end events now fire only when a log is really opened or closed, and point to that log's own file
+- `getSessionInfo` now describes the same log that `writeLine` writes to
+- An integration provider that throws or rejects no longer stops a log from starting or being saved
+- Integration providers with an asynchronous `isEnabled` check are now honored for header lines and streaming
+- Registering a second integration provider with an existing ID now logs a warning, and disposing it no longer removes the original
+- Integration metadata is no longer lost when a log splits into parts, and list-shaped metadata is saved intact under `value`
+- Script locations hosted at a web address are no longer turned into broken file links
+- 256-color and truecolor terminal color codes now display the correct colors
 
 ---
 
