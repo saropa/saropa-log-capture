@@ -12,13 +12,13 @@ Created: 2026-12-10
 
 Raw per-log `.log` files stay exactly as they are: immutable, append-only shards. They are crash-safe, retention-friendly, and readable by external tools. A small, persisted, project-wide **index** sits above them. Analysis runs on the index. Raw lines are loaded only on drill-down.
 
-Merging everything into one global log file is explicitly rejected (see Non-goals and Wrong paths). One log file is one Flutter debug run, which is the unit the extension was built to wrap and persist. The run is a real boundary and stays; files are not merely a size workaround. Merging them would destroy that boundary and reintroduce the size problem. The model keeps the boundary and removes the myopia: the viewer presents all runs as one continuous Stream with the boundaries drawn as dividers (Stage 6).
+Merging everything into one global log file is explicitly rejected (see Non-goals and Wrong paths). **Correction: a log file is a storage shard, not a unit of meaning.** One debug session can contain lines from several data sources (Debug Console, terminal, logcat, browser, other integration sources), and grouped sessions (controller and peripheral roles, shared `groupId`) overlap in time. A file therefore says nothing about where one run, source or session starts or ends. Files stay as immutable, append-only storage for crash safety, retention and external tools; they are invisible in the viewer. The model removes the myopia by merging every line from every source and every file into one time-ordered Stream, with dividers only for events (launch, hot restart, hot reload, exit, CHANGELOG version, PR merged) (Stage 6).
 
 ## Problem
 
 Projects produce huge numbers of logs, especially during builds. Individual files are massive and highly repetitive (the same lines, thousands of times, differing only in numbers, ids and timestamps).
 
-One log file is one Flutter debug run. That boundary is correct and useful; the problem is that diagnosis stops at it. The viewer and the diagnosis tools treat one run as the whole world. That causes developer myopia: the developer reads one run at a time and never sees that the same problem has been in the last forty runs, or that a line first appeared three commits ago.
+The viewer and the diagnosis tools treat one log file as the whole world. That causes developer myopia: the developer reads one file at a time and never sees that the same problem has been in the last forty runs, or that a line first appeared three commits ago. A file is only a storage shard: one debug session can span several sources and overlap other sessions in time, so no file boundary matches a real boundary in what happened.
 
 Cross-log analysis exists today, but it is a workaround stitched on after the fact: it recomputes from per-log fingerprints on every call and forgets everything when raw logs are hard-deleted. The owner also wants each project's CHANGELOG and git pull requests (PRs) brought in, so logs can be grouped and tagged by the change that produced them.
 
@@ -291,38 +291,44 @@ Status: Not started
 
 Status: Not started
 
-**Goal.** A new default view, **Stream**, shows every run of the project as one uninterrupted column, oldest at the top and the live run at the bottom, like terminal scrollback. Diagnosis no longer stops at the run boundary. Stream is a single column: no list plus detail layout, no range selection, no pattern table, no tab strip, no kind dropdown as primary UI.
+**Goal.** A new default view, **Stream**, shows every line of the project from every source and every file as one uninterrupted column in timestamp order, oldest at the top and the live session at the bottom, like terminal scrollback. Diagnosis no longer stops at a file. Stream is a single column: no list plus detail layout, no range selection, no pattern table, no tab strip, no kind dropdown as primary UI.
 
-**Placement.** Stream is the TOP item of the left icon rail, above Logs, and is shown by default. Logs stays as the file list for finding and managing runs.
+**Files are storage only.** The Stream is NOT split by file. Files, parts (`_002.log`) and sessions are invisible in the Stream: no per-file dividers, no per-file headers. A file is a storage shard; one debug session can span multiple sources and overlap other (grouped) sessions in time.
+
+**Placement.** Stream is the TOP item of the left icon rail, above Logs, and is shown by default. Logs stays as the file list for finding and managing logs.
 
 **Stream behavior.**
 
-- Run dividers: one thin divider line per run showing run name, time, commit and version. Scrolling crosses runs seamlessly.
-- CHANGELOG versions and PRs: same divider style, placed chronologically in the stream (uses Stage 4 commit order and Stage 5 PR data; when those are absent the dividers for them are simply not drawn).
-- Repetition folds: content identical or matching earlier runs (launch boilerplate, build output) folds to one line such as "same as previous 12 runs (340 lines)"; click expands it. Only what differs stays open. Matching uses the Stage 1 templates and the Stage 2 catalog.
+- Merge: all lines from all sources and all files are merged in timestamp order (k-way merge across the lazily loaded shards). Two overlapping sessions, or several sources inside one session, interleave line by line.
+- Source tag: every line carries a source tag (small label and color) taken from the `{source,text}` lines written by `src/modules/session/unified-session-log-writer.ts` (Debug Console, terminal, logcat, browser, other integration sources). Source is a filter through the existing viewer filter pattern (see Filter pattern compliance).
+- Event dividers: dividers mark EVENTS only: launch, hot restart, hot reload, exit (reuse and persist the detection in `src/modules/session/run-boundaries.ts`), CHANGELOG version, and PR merged (Stage 4 commit order and Stage 5 PR data; when absent, those dividers are simply not drawn). Dividers show time, and commit and version where known. Scrolling crosses them seamlessly.
+- Repetition folds: content that repeats earlier content (launch boilerplate, build output) folds to one line such as "same as previous 12 times (340 lines)"; click expands it. Only what differs stays open. Folding is keyed on per-source template sequences (Stage 1 templates, Stage 2 catalog), not per file.
 - Existing filters, search and level toggles apply across the whole stream, through the single composable filter pattern.
-- The live run is the end of the stream. Auto-follow at the bottom works like today's tail.
-- Clicking a run in Logs jumps the Stream to that run's divider.
+- The live session is the end of the stream. Auto-follow at the bottom works like today's tail.
+- Clicking a log in Logs jumps the Stream to that log's first line in time (not to a file divider).
+- Timestamps: cross-file interleaving requires per-line timestamps. Lines without timestamps fall back to the log header start time plus line order and stay together as one contiguous block (they are never interleaved line by line with other files).
 - Issues (cross-run problem recognition: the same error across runs is one problem, with first run, latest run and suspect commit or PR) surface in the existing Signals panel, not as a new tab in Stream. Signals stay passive and hidden by default until the feature proves its value.
 - Prefer command palette and settings over new widgets.
 
-**Main engineering risk: lazy cross-file loading.** Rendering the whole project at once is impossible, so the Stream must hold only a window of runs in memory.
+**Main engineering risk: lazy cross-file loading and merge.** Rendering the whole project at once is impossible, so the Stream must hold only a time window of shards in memory while still presenting one merged, time-ordered column.
 
-- Runs load lazily as the viewport approaches them and unload when far out of view.
+- Shards load lazily: a shard overlapping the viewport's time window loads; shards outside it stay as placeholders. Each shard's time span comes from the index.
+- The loaded shards are merged by a k-way merge on line timestamp, so overlapping sessions and multiple sources interleave correctly.
 - Loaded content is bounded by a memory budget: an internal constant (single source of truth, shared with its test), self-accounted in bytes like the Stage 1 miner and Stage 2 catalog, not read from `process.memoryUsage()`. Never load all files at once.
-- Unloaded runs keep a placeholder with a known height, taken from the index (line count and fold state), so the scroll extent is stable.
-- Existing virtual scrolling and prefix-sum heights extend across files: one prefix-sum array over all runs, with placeholder heights corrected when a run loads. Scroll position is anchored to the line in view when a run above it loads or unloads, so the view never jumps.
-- Jump to a run (from Logs) loads the target run and its neighbors first, then scrolls.
-- Eviction order: farthest from the viewport first; the live run and the run being jumped to are never evicted.
+- Unloaded time ranges keep a placeholder with a known height, taken from the index (line count and fold state), so the scroll extent is stable.
+- Existing virtual scrolling and prefix-sum heights extend across shards: one prefix-sum array over the merged timeline, with placeholder heights corrected when a shard loads. Scroll position is anchored to the line in view when a shard loads or unloads, so the view never jumps.
+- Jump from Logs loads the shards overlapping the target log's first line time and its neighbors first, then scrolls.
+- Eviction order: farthest in time from the viewport first; the live session's shards are never evicted, and neither are the shards being jumped to.
 
-**Filter pattern compliance.** Follows `.claude/rules/global.md`: store classification on the line item in `addToData()`; set filter flags (for example `item.foldedAsRepeat`); `calcItemHeight()` is the single source of truth for visibility; call `recalcHeights()` then `renderViewport(true)`; set initial height correctly at birth; never manipulate heights directly. Dividers (run, version, PR) are markers and are never filtered or folded away. Folded repetition lines are not markers and respect the flags.
+**Filter pattern compliance.** Follows `.claude/rules/global.md`: store classification on the line item in `addToData()` (including the source tag, for example `item.source`); set filter flags (for example `item.sourceFiltered`, `item.foldedAsRepeat`); `calcItemHeight()` is the single source of truth for visibility; call `recalcHeights()` then `renderViewport(true)`; set initial height correctly at birth; never manipulate heights directly. Event dividers (launch, restart, reload, exit, version, PR) are markers and are never filtered or folded away. Folded repetition lines are not markers and respect the flags.
 
-**Code limits.** Every new file at most 300 lines of code, every function at most 30 lines, at most 4 parameters, nesting at most 3 levels; the Stream is split into small modules (run window manager, memory accounting, fold computation, divider rendering, jump handling).
+**Code limits.** Every new file at most 300 lines of code, every function at most 30 lines, at most 4 parameters, nesting at most 3 levels; the Stream is split into small modules (shard window manager, k-way merge, memory accounting, fold computation, divider rendering, jump handling, source tagging).
 
 **Touch list.**
 
-- New: `src/ui/stream/` (provider, run window manager, memory budget, fold computation, divider builders) and webview script modules, each under 300 lines
-- Message handlers under `src/ui/provider/viewer-message-handler-*.ts` (load run, unload run, jump to run)
+- New: `src/ui/stream/` (provider, shard window manager, k-way merge, memory budget, fold computation, divider builders) and webview script modules, each under 300 lines
+- `src/modules/session/run-boundaries.ts` (reuse; persist events per Stage 3)
+- Message handlers under `src/ui/provider/viewer-message-handler-*.ts` (load shard, unload shard, jump to log time)
 - Logs panel: click handler that sends the jump message
 - Signals panel: cross-run problem rows from the catalog
 - Rail registration and default-view setting in `package.json`, plus `npm run generate:list-commands`
@@ -331,17 +337,20 @@ Status: Not started
 
 **Acceptance.**
 
-- Opening the Stream on a 1000-run project renders the viewport without reading any raw log other than the runs in or near the viewport.
-- Scrolling across N large runs keeps loaded content under the memory budget constant; unloaded runs are evicted farthest first and the live run is never evicted.
-- Run, version and PR dividers appear in correct chronological order; scrolling across a divider has no jump or gap.
-- Fold counts are correct: "same as previous K runs (M lines)" matches the template data, and expanding restores the exact lines.
-- Filters, search and level toggles apply across all loaded and placeholder runs; dividers survive every filter.
-- Auto-follow at the bottom works with the live run.
-- Clicking a run in Logs scrolls the Stream to that run's divider.
-- Cross-run issues appear in the Signals panel with first run, latest run and suspect commit or PR; click-through opens the correct raw line.
+- Opening the Stream on a project with 1000 logs renders the viewport without reading any raw log other than the shards overlapping or near the viewport's time window.
+- Interleave order: two overlapping sessions (grouped, controller and peripheral) and multiple sources inside one session appear in correct timestamp order, with no per-file dividers or headers anywhere.
+- Source filter: every line shows its source tag; turning a source off hides exactly its lines, and event dividers survive.
+- Untimestamped fallback: lines without timestamps sit at the log header start time in line order, as one contiguous block, never interleaved line by line with other files.
+- Memory under budget: scrolling across N large shards keeps loaded content under the memory budget constant; shards are evicted farthest in time first and the live session's shards are never evicted.
+- Event dividers (launch, hot restart, hot reload, exit, CHANGELOG version, PR merged) appear in correct chronological order; scrolling across one has no jump or gap.
+- Fold counts are correct: "same as previous K times (M lines)" matches the per-source template data, and expanding restores the exact lines.
+- Filters, search and level toggles apply across all loaded and placeholder time ranges; dividers survive every filter.
+- Auto-follow at the bottom works with the live session.
+- Clicking a log in Logs scrolls the Stream to that log's first line in time.
+- Cross-log issues appear in the Signals panel with first seen, latest seen and suspect commit or PR; click-through opens the correct raw line.
 - Manual check in the Extension Development Host.
 
-**Tests.** Pure `node:test` files for the run window manager (load, unload, eviction order, budget accounting across N large synthetic runs), prefix-sum extension with placeholder correction and scroll anchoring, divider ordering, and fold-count computation. Message handler tests for the new message types; catalog verification scripts; a filter test confirming dividers are never filtered.
+**Tests.** Pure `node:test` files for the shard window manager (load, unload, eviction order, budget accounting across N large synthetic shards), the k-way merge (two overlapping sessions, multiple sources, ties, untimestamped fallback block), prefix-sum extension with placeholder correction and scroll anchoring, event divider ordering, and per-source fold-count computation. Message handler tests for the new message types; catalog verification scripts; a filter test confirming source filtering works through `calcItemHeight()` and that dividers are never filtered.
 
 ---
 
@@ -357,12 +366,13 @@ Status: Not started
 - **Index corruption.** Mitigation: per-log shards, append-only JSONL, `schemaVersion`, and a cold rebuild path from shards and from raw logs.
 - **Finalize cost on huge files.** Mitigation: reuse the scanner's existing line cap and skip rules; template mining is bounded in memory and time; incremental mining during capture only where cheap.
 - **Central metadata whole-file writes.** The existing read-merge-write pattern is slow and contention-prone. Mitigation: the index uses per-log shards and never writes through the central file; Stage 0 reduces its read cost.
-- **Stream memory and scroll stability.** Cross-file lazy loading can blow the memory budget or make the scroll position jump. Mitigation: byte-accounted budget, placeholder heights from the index, prefix-sum anchoring, farthest-first eviction (Stage 6).
+- **Stream memory and scroll stability.** Lazy loading and merging across shards can blow the memory budget or make the scroll position jump. Mitigation: byte-accounted budget, placeholder heights from the index, prefix-sum anchoring, farthest-in-time-first eviction, live session never evicted (Stage 6).
+- **Cross-file interleaving needs per-line timestamps.** Timestamps are config-gated today (`src/modules/capture/log-session-helpers.ts`), so logs captured without them cannot be interleaved line by line. Design: lines without timestamps fall back to the header start time plus line order and stay as one contiguous block. Recommendation: turn timestamps on by default for new captures (existing logs keep the fallback). Recorded as an open decision for the owner.
 - **History retention vs privacy.** Templates outlive raw logs. Templates contain normalized text only (numbers, ids replaced); an index purge command removes all of it.
 
 ## Open decisions (owner)
 
-None open.
+- **Timestamps on by default for new captures?** Plan recommends yes: the Stream's cross-file interleave depends on per-line timestamps, which are config-gated today. Owner to decide; without it, new logs without timestamps fall back to the contiguous-block placement.
 
 ## Wrong paths
 
