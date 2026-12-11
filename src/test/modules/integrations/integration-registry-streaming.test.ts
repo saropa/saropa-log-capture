@@ -166,5 +166,17 @@ suite('IntegrationRegistry streaming', () => {
             registry.dispatchProcessId(1);
             assert.ok(true, 'Error swallowed');
         });
+
+        test('should log an onProcessId throw and still reach the next provider', () => {
+            // The throw used to be swallowed silently ("logged by provider"), so a broken
+            // third-party hook was invisible; it must now be reported like the other hooks.
+            const logged: string[] = [];
+            const pids: number[] = [];
+            registry.register({ id: 'crashPid', isEnabled: () => true, onProcessId() { throw new Error('oops'); } });
+            registry.register({ id: 'after', isEnabled: () => true, onProcessId(pid) { pids.push(pid); } });
+            registry.dispatchProcessId(42, (m) => logged.push(m));
+            assert.deepStrictEqual(logged, ['[crashPid] onProcessId failed: oops']);
+            assert.deepStrictEqual(pids, [42]);
+        });
     });
 });

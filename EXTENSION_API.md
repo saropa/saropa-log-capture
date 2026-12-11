@@ -48,11 +48,13 @@ A standalone session is an ordinary capture session with no debugger behind it: 
 - It needs an open workspace folder and `saropaCapture.enabled` set to `true`.
 - Opening is asynchronous. Writes made meanwhile are queued in order and report `'queued'`.
 - Only one is open at a time. It stays open until one of these happens:
-  - the user runs **Saropa Capture: Stop Capture** while the focused debug session is not being captured;
-  - a debug capture starts (the standalone session is finalized and later writes go to the debug session);
+  - the user runs **Saropa Capture: Stop Capture** while the focused debug session is not being captured (a Stop pressed while the session is still opening closes it once it has opened; the writes already queued are kept);
+  - a debug capture starts (the standalone session is finalized and later writes go to the debug session, including a debug capture that finishes starting while the standalone session is still opening);
   - the user turns `saropaCapture.enabled` off;
   - the extension deactivates (window close or reload).
-- When capture is turned off or the extension deactivates, the log file is closed but integration providers' `onSessionEnd` does not run (this applies to debug captures too).
+- Every one of these finalizes the log the same way a debug session's end does: integration providers' `onSessionEnd` runs and their metadata and sidecar files are saved. This also applies to debug captures when capture is turned off or the extension deactivates. On deactivate, Saropa Capture waits up to 4 seconds for finalization so a slow provider cannot hold up shutdown.
+- If capture is turned off while the session is still opening, the queued writes are dropped and logged to the **Saropa Capture** output channel.
+- A standalone session and a debug session started in the same second get separate log files (the later one gets a `-2` suffix after the project name).
 
 ---
 
@@ -578,9 +580,9 @@ Two more hooks return no contributions:
 
 `isEnabled(context)` gates every hook except `onProcessId`, and may return a `boolean` or a `Promise<boolean>`. With an async answer, `onSessionStartSync` runs after the answer arrives and its header lines are appended to the log just after the initial header. Externally registered providers are not affected by `saropaCapture.integrations.adapters` (that list only gates built-in adapters), so put any on/off switch for your integration in your own `isEnabled`.
 
-A hook that throws or rejects is skipped and does not affect capture or other providers. The error is logged to the **Saropa Capture** output channel as `[<id>] <hook> failed: <message>`; errors from `onProcessId` are ignored without a log entry.
+A hook that throws or rejects is skipped and does not affect capture or other providers. The error is logged to the **Saropa Capture** output channel as `[<id>] <hook> failed: <message>`. This includes `onProcessId`.
 
-Header and `meta` results from the start hooks that arrive after the session has ended are discarded. `onSessionEnd` does not run when capture is turned off or the extension deactivates.
+Header and `meta` results from the start hooks that arrive after the session has ended are discarded. `onSessionEnd` runs for every session that ends, including when capture is turned off or the extension deactivates (on deactivate, Saropa Capture waits up to 4 seconds for all sessions to finish).
 
 ```typescript
 let timer: ReturnType<typeof setInterval> | undefined;
@@ -947,7 +949,7 @@ In the live viewer that line is an error, `src/upload/client.ts:88:12` is clicka
 
 - The API cannot stop or pause a capture session, and a debug capture cannot be started through it.
 - Writing needs an open workspace folder. Lines written while capture is paused or disabled are dropped, not queued.
-- `onDidEndSession` does not fire on deactivate, and providers' `onSessionEnd` does not run on deactivate or when capture is turned off.
+- `onDidEndSession` does not fire on deactivate. Providers' `onSessionEnd` does run on deactivate, but Saropa Capture stops waiting for it after 4 seconds.
 - No network, socket, or HTTP ingest; no structured or JSON log format for live capture.
 - External log and terminal output go to sidecar files, not the main log or live viewer stream.
 - Terminal capture depends on a proposed VS Code API and is skipped where it is unavailable.

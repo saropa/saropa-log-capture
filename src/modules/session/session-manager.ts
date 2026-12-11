@@ -26,7 +26,7 @@ import {
     withStartLock,
 } from './session-manager-internals';
 import { runStartSequenceImpl, type StartSequenceDeps } from './session-manager-start-sequence';
-import { togglePauseOn, stopAllSessions } from './session-manager-actions';
+import { togglePauseOn, stopAllSessions, type StopAllDeps } from './session-manager-actions';
 import type { ProjectIndexer } from '../project-indexer/project-indexer';
 import { getDefaultIntegrationRegistry } from '../integrations';
 import {
@@ -86,6 +86,8 @@ export class SessionManagerImpl implements SessionManager {
     private activeLineCountObserver?: (n: number) => void;
     /** Raises SessionLifecycleListener callbacks (set by the public API bridge). */
     private readonly lifecycle = new SessionLifecycleNotifier((m) => this.outputChannel.appendLine(m));
+    /** Times stopAll has run; a start that sees it change mid-flight reverts its new session. */
+    private stopAllCount = 0;
 
     constructor(
         private readonly statusBar: StatusBar,
@@ -199,8 +201,9 @@ export class SessionManagerImpl implements SessionManager {
     /** Called by the DAP tracker when a process event with systemProcessId is received. */
     onProcessId(sessionId: string, processId: number): void {
         this.processIds.set(sessionId, processId);
-        // Forward to all streaming providers that care about PID filtering
-        getDefaultIntegrationRegistry().dispatchProcessId(processId);
+        // Forward to all streaming providers that care about PID filtering; a provider's throw is
+        // logged to the output channel (like every other provider hook) instead of vanishing.
+        getDefaultIntegrationRegistry().dispatchProcessId(processId, (m) => this.outputChannel.appendLine(m));
     }
 
     /** Start capturing a debug session. */
@@ -247,15 +250,26 @@ export class SessionManagerImpl implements SessionManager {
             setFloodSuppressedTotal: (v) => { this.floodSuppressedTotal = v; },
         };
         const wasOwner = this.ownerSessionIds.has(session.id);
+        // Detects a stopAll (capture switch off, deactivate) that ran while this start was in flight.
+        const stopAllsBefore = this.stopAllCount;
         /* Re-sync cachedConfig to the snapshot the orchestrator started with,
            so subsequent event handlers see the same values. */
         this.cachedConfig = await runStartSequenceImpl(deps, session, context);
         // Only a start that CREATED a LogSession for this id is a capture start; skipped
         // (capture disabled) and aliased (child of a captured parent) starts are not.
         const created = this.sessions.get(session.id);
-        if (!wasOwner && created && this.ownerSessionIds.has(session.id)) {
-            this.lifecycle.notify('started', session.id, created);
+        if (wasOwner || !created || !this.ownerSessionIds.has(session.id)) { return; }
+        // Capture switched off (or the extension deactivating) while this start was creating the
+        // file: stopAll ran before the session was published to the maps, so it missed it and the
+        // log would stay open (and keep taking API writes) after everything was "stopped".
+        // Finalize it now, unannounced. The config check also covers a switch-off whose listener
+        // has not run yet.
+        if (this.stopAllCount !== stopAllsBefore || !getConfig().enabled) {
+            this.outputChannel.appendLine(`Session start reverted: capture was stopped during start (type=${session.type})`);
+            await this.finalizeOwner(session.id, session.type);
+            return;
         }
+        this.lifecycle.notify('started', session.id, created);
     }
 
     /** Stop and finalize a debug session's log file. */
@@ -264,8 +278,7 @@ export class SessionManagerImpl implements SessionManager {
         // public onDidEndSession always documented). Aliased children are not owners: no event.
         const owned = this.getOwnedSession(session.id);
         if (owned) { this.lifecycle.notify('ending', session.id, owned); }
-        // Cast: buildStopSessionDeps expects public shape; we pass this (private fields match at runtime).
-        await stopSessionImpl(session, buildStopSessionDeps(this as unknown as StopSessionDepsSource));
+        await this.finalizeOwner(session.id, session.type);
     }
 
     /**
@@ -395,20 +408,30 @@ export class SessionManagerImpl implements SessionManager {
         this.statusBar.updateLineCount(0);
     }
 
-    /** Stop all sessions (called on deactivate). */
+    /**
+     * Stop and fully finalize every session, debug and standalone alike (deactivate, capture
+     * switch off): each owner goes through the same stopSessionImpl a debug-session end uses, so
+     * integration providers' onSessionEnd still writes its metadata and sidecars on these paths.
+     */
     async stopAll(): Promise<void> {
+        this.stopAllCount++;
         // stopAll (deactivate, capture kill switch) ends every capture: announce each owner first
         // so the public end event is not skipped on these paths.
         this.lifecycle.notifyAllEnding(this.ownerSessionIds, this.sessions);
-        await stopAllSessions({
-            sessions: this.sessions,
-            ownerSessionIds: this.ownerSessionIds,
-            ownerSessionCreatedAt: this.ownerSessionCreatedAt,
-            childToParentId: this.childToParentId,
-            bufferingLoggedFor: this.bufferingLoggedFor,
-            earlyBuffer: this.earlyBuffer,
-            clearBufferTimeoutState: () => this.clearBufferTimeoutState(),
-        });
+        // Cast: the manager's private fields and methods (sessions, finalizeOwner,
+        // clearBufferTimeoutState, ...) carry exactly the StopAllDeps names; methods are called
+        // on the deps object, so `this` stays bound to the manager.
+        await stopAllSessions(this as unknown as StopAllDeps);
+    }
+
+    /**
+     * Full stop of one session by id: stopSessionImpl over this manager's state (shared by stop,
+     * stop-all and the start revert). stopAll passes only the id: the DebugSession object is not
+     * kept, so the adapter type defaults to the one in the session's own context.
+     */
+    private finalizeOwner(id: string, type = this.sessions.get(id)?.sessionContext.debugAdapterType ?? 'unknown'): Promise<void> {
+        // Cast: buildStopSessionDeps expects public shape; we pass this (private fields match at runtime).
+        return stopSessionImpl({ id, type }, buildStopSessionDeps(this as unknown as StopSessionDepsSource));
     }
 
     /** Get the keyword watcher instance (for external access to counts). */

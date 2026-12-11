@@ -46,6 +46,14 @@ export class StandaloneCapture {
     /** Debug-session capture starts in progress; queued writes wait so they can land there. */
     private debugStartsInFlight = 0;
     private debugSettledWaiters: (() => void)[] = [];
+    /**
+     * A debug capture finished starting while the standalone session was still opening. Its
+     * yieldToDebug found no session to close yet; open() closes the standalone session as soon as
+     * it exists instead of leaving it running beside the debug capture. Happens when the two starts
+     * are not serialized by the per-folder start lock (multi-root, or a debug session with no
+     * workspace folder, such as some Dart launches).
+     */
+    private yieldRequested = false;
 
     constructor(private readonly manager: StandaloneManager) {}
 
@@ -98,6 +106,8 @@ export class StandaloneCapture {
      * of idling open beside it. Map removal happens synchronously inside `host.finish`.
      */
     yieldToDebug(): Promise<void> {
+        // Still opening: nothing to close yet, so defer the yield to the end of open().
+        if (!this.current && this.opening) { this.yieldRequested = true; }
         const session = this.current;
         if (!session || !this.host || !this.manager.getOwnedSession(session.id)) { return Promise.resolve(); }
         this.current = undefined;
@@ -106,6 +116,10 @@ export class StandaloneCapture {
 
     /** "Stop" command: finalize the standalone session. False when none is open. */
     async stop(): Promise<boolean> {
+        // Stop pressed while the session is still opening used to find no session, return false,
+        // and leave the session that opened a moment later running. Wait for the open (and the
+        // drain of the writes already accepted as `queued`), then close what it opened.
+        if (this.opening) { await this.opening; }
         const session = this.current;
         if (!session || !this.host || !this.manager.getOwnedSession(session.id)) { return false; }
         this.current = undefined;
@@ -133,20 +147,36 @@ export class StandaloneCapture {
      * into a queue nobody will drain again.
      */
     private async open(): Promise<void> {
+        this.yieldRequested = false;
         try {
             await this.whenDebugStartsSettled();
             if (!this.manager.resolveApiTarget() && !this.blockedReason()) {
                 const folder = vscode.workspace.workspaceFolders![0];
                 const session = createStandaloneDebugSession(folder);
                 await this.host!.start(session);
+                // Not owned: capture was switched off mid-start (the manager reverted it) or the
+                // start failed; either way there is no standalone session to track.
                 if (this.manager.getOwnedSession(session.id)) { this.current = session; }
+                await this.finishIfYieldRequested();
             }
         } catch (err) {
             this.manager.logToOutputChannel(`[api] Standalone capture failed to start: ${err instanceof Error ? err.message : String(err)}`);
         } finally {
+            this.yieldRequested = false;
             this.opening = undefined;
             this.drain();
         }
+    }
+
+    /**
+     * Honor a yield that arrived while opening: close the just-opened standalone session BEFORE
+     * the drain, so the queued writes resolve to the debug capture instead of the API log.
+     */
+    private async finishIfYieldRequested(): Promise<void> {
+        const session = this.current;
+        if (!this.yieldRequested || !session || !this.host) { return; }
+        this.current = undefined;
+        await this.host.finish(session, false);
     }
 
     /** Resolves once no debug capture start is in progress. */

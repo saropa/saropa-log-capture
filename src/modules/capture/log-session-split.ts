@@ -39,6 +39,38 @@ export function getPartFileName(baseFileName: string, partNumber: number): strin
     return `${baseFileName}_${partSuffix}.log`;
 }
 
+/** Upper bound on same-second collisions to try before falling back to the plain name. */
+const maxBaseNameAttempts = 50;
+
+/**
+ * Atomically claim a base file name whose first part file does not exist yet, and return it.
+ *
+ * Names are derived from the start time to the SECOND, and the file is opened for append, so two
+ * sessions started in the same second in the same folder used to share one file: both streams
+ * appended their header and lines into it, interleaved. Debug sessions mostly avoided this by
+ * aliasing onto each other, but the public API's standalone session is deliberately never
+ * aliased, so an API write followed by a debug launch in the same second hit it. The exclusive
+ * create ('wx') makes the claim race-free; a collision gets a "-2", "-3", ... suffix after the
+ * project name, which keeps the date/time prefix every filename parser relies on, and cannot be
+ * mistaken for the 3-digit "_002" split-part suffix.
+ */
+export async function claimUniqueBaseFileName(logDirPath: string, baseFileName: string): Promise<string> {
+    for (let n = 1; n <= maxBaseNameAttempts; n++) {
+        const candidate = n === 1 ? baseFileName : `${baseFileName}-${n}`;
+        try {
+            const handle = await fs.promises.open(path.join(logDirPath, getPartFileName(candidate, 0)), 'wx');
+            await handle.close();
+            return candidate;
+        } catch (err) {
+            // Only "already exists" means try the next suffix; anything else (permissions, disk)
+            // is a real failure the caller's start error handling must see.
+            if ((err as NodeJS.ErrnoException).code !== 'EEXIST') { throw err; }
+        }
+    }
+    // Pathological: every suffix taken. Fall back to the old behavior (append) rather than fail.
+    return baseFileName;
+}
+
 /** Close current file, open new part, write continuation header. */
 export async function performFileSplit(
     ctx: SplitContext,

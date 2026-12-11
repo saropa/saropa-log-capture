@@ -48,9 +48,13 @@ export function buildStopSessionDeps(manager: StopSessionDepsSource): StopSessio
 
 /**
  * Stop a debug session: cleanup state, build stats, and finalize the log session.
+ *
+ * Takes only the id and adapter type (not a full `vscode.DebugSession`) because stop-all
+ * (deactivate, capture switch off) finalizes owners from the manager's maps, where the original
+ * DebugSession object is not kept.
  */
 export async function stopSessionImpl(
-    session: vscode.DebugSession,
+    session: Pick<vscode.DebugSession, 'id' | 'type'>,
     deps: StopSessionDeps,
 ): Promise<void> {
     deps.earlyBuffer.delete(session.id);

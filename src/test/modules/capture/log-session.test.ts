@@ -93,10 +93,16 @@ suite('LogSession queue safety', () => {
 
     // Confirm against the file too, once it has actually landed on disk — start() awaits the
     // header WRITE resolving, not the underlying stream's 'open'/flush completing, so a read
-    // immediately after start() can race the file's own creation on some platforms.
+    // immediately after start() can race the file's own creation on some platforms. start() now
+    // creates the file up front (exclusive same-second name claim), so the race shows up as an
+    // existing-but-still-empty file rather than ENOENT: wait for the header to land in that case too.
     for (let attempt = 0; attempt < 20; attempt++) {
       try {
         const header = await fs.readFile(session.fileUri.fsPath, 'utf-8');
+        if (header.length === 0 && attempt < 19) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          continue;
+        }
         assert.strictEqual(
           session.physicalLineCount, (header.match(/\n/g) ?? []).length,
           'the physical counter matches the header actually on disk, exactly');

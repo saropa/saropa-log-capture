@@ -57,6 +57,11 @@ Other extensions can now send their output to Saropa Capture without a debug run
 - Integration metadata is no longer lost when a log splits into parts, and list-shaped metadata is saved intact under `value`
 - Script locations hosted at a web address are no longer turned into broken file links
 - 256-color and truecolor terminal color codes now display the correct colors
+- Integration providers' end-of-session step now runs when capture is switched off or VS Code shuts down, so their metadata and sidecar files are no longer lost. On shutdown it waits at most 4 seconds
+- Errors thrown by an integration provider's `onProcessId` hook are now logged to the output channel instead of being silently ignored
+- Two logs started in the same second in the same folder (for example an API log and a debug run) now get separate files instead of writing into one
+- The API's no-debug-session log now closes correctly when a debug capture finishes starting while it is still opening, and when Stop is pressed while it is still opening
+- A log being opened at the moment capture is switched off is now closed instead of staying open
 
 ---
 

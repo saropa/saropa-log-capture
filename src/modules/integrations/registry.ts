@@ -244,11 +244,19 @@ export class IntegrationRegistry {
     /**
      * Forward a DAP process event PID to all streaming providers that
      * implement onProcessId (e.g. adb logcat PID filtering).
+     *
+     * A throw is isolated per provider (the next one still gets the PID) and reported through
+     * `log`, the same "[id] hook failed: message" line the other hooks write. It used to be
+     * swallowed silently on the assumption that "the provider logs it", which third-party
+     * providers registered through the public API do not, so a broken hook was invisible.
      */
-    dispatchProcessId(processId: number): void {
-        for (const p of this.providers) {
-            if (p.onProcessId) {
-                try { p.onProcessId(processId); } catch { /* logged by provider */ }
+    dispatchProcessId(processId: number, log?: (message: string) => void): void {
+        for (const p of [...this.providers]) {
+            if (!p.onProcessId) { continue; }
+            try {
+                p.onProcessId(processId);
+            } catch (err) {
+                log?.(`[${p.id}] onProcessId failed: ${errorMessage(err)}`);
             }
         }
     }

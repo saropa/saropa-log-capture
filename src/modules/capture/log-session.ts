@@ -21,7 +21,7 @@ import {
     generateContextHeader,
     getLogDirUri,
 } from './log-session-helpers';
-import { getPartFileName, performFileSplit } from './log-session-split';
+import { claimUniqueBaseFileName, getPartFileName, performFileSplit } from './log-session-split';
 import { logExtensionError } from '../misc/extension-logger';
 export type { SessionContext, WriteCallback, WritePosition } from './log-session-helpers';
 
@@ -182,8 +182,11 @@ export class LogSession {
 
         await fs.promises.mkdir(logDirPath, { recursive: true });
 
-        // Generate base filename (without part suffix)
-        this._baseFileName = generateBaseFileName(this.context.projectName, this.context.date);
+        // Generate base filename (without part suffix), claimed exclusively so a second session
+        // started in the same second gets its own file instead of appending into this one.
+        this._baseFileName = await claimUniqueBaseFileName(
+            logDirPath, generateBaseFileName(this.context.projectName, this.context.date),
+        );
         const fileName = getPartFileName(this._baseFileName, this._partNumber);
         const filePath = path.join(logDirPath, fileName);
         this._fileUri = vscode.Uri.file(filePath);

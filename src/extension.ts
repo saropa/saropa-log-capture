@@ -32,17 +32,30 @@ export function activate(context: vscode.ExtensionContext): SaropaLogCaptureApi 
     return activationRefs.api;
 }
 
-export function deactivate(): void {
+/**
+ * Upper bound on how long deactivate waits for session finalization. Finalization runs
+ * integration providers' onSessionEnd (third-party code included), and a provider that never
+ * settles must not hang window close / reload; past this, the remaining cleanup runs anyway.
+ */
+const deactivateFinalizeTimeoutMs = 4000;
+
+/**
+ * Returns a promise so VS Code waits for the sessions to be finalized (metadata and sidecars
+ * written) before the extension host goes away. It used to fire stopAll() without awaiting it,
+ * and stopAll only closed the files, so provider output from the final session was lost.
+ */
+export async function deactivate(): Promise<void> {
     if (activationRefs) {
-        // Dispose API listeners before stopping sessions (removes event bridges cleanly).
-        activationRefs.disposeApi();
-        // Stop all log sessions first, then dispose indexer and pop-out (order matters for cleanup).
-        activationRefs.sessionManager?.stopAll();
-        activationRefs.projectIndexer?.dispose();
-        activationRefs.projectIndexer = null;
-        setGlobalProjectIndexer(null);
-        activationRefs.popOutPanel?.dispose();
+        const refs = activationRefs;
         activationRefs = null;
+        // Dispose API listeners before stopping sessions (removes event bridges cleanly).
+        refs.disposeApi();
+        // Stop all log sessions first, then dispose indexer and pop-out (order matters for cleanup).
+        await stopAllBounded(refs);
+        refs.projectIndexer?.dispose();
+        refs.projectIndexer = null;
+        setGlobalProjectIndexer(null);
+        refs.popOutPanel?.dispose();
     }
     // Dispose editor panels that are not tied to activationRefs.
     disposeComparisonPanel();
@@ -55,4 +68,21 @@ export function deactivate(): void {
     disposeKeyboardShortcutsPanel();
     disposeScreenshotGalleryPanel();
     clearVmServiceUris();
+}
+
+/**
+ * Finalize every session, but give up waiting after deactivateFinalizeTimeoutMs. A failure is
+ * swallowed: deactivate must always reach the rest of its cleanup.
+ */
+async function stopAllBounded(refs: ActivationRefs): Promise<void> {
+    const stopping = refs.sessionManager?.stopAll();
+    if (!stopping) { return; }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => { timer = setTimeout(resolve, deactivateFinalizeTimeoutMs); });
+    try {
+        await Promise.race([stopping.catch(() => { /* logged by stopAll per session */ }), timeout]);
+    } finally {
+        // Clear the timer so a fast finalization does not keep a pending timeout alive.
+        if (timer) { clearTimeout(timer); }
+    }
 }
