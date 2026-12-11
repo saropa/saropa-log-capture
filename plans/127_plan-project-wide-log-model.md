@@ -176,6 +176,8 @@ Status: Not started
   - `regression-hint-service.ts` reads the catalog; the per-hint full aggregation is removed.
   - `metadata-loader.ts` N-read path is retired once nothing needs per-log re-reads.
 - Concurrency: writes go through one serialized writer; the central-metadata whole-file write risk is not copied (shards are separate files).
+- Scrub summaries (feeds the Stage 6 minimap and scrollbar): each shard also stores its exact total line count and a list of fixed-size time-bucket summaries. Each bucket holds line count, per-severity counts and per-source counts. Bucket size is an internal constant (single source of truth, shared with its test). Summaries are written at finalize and appended incrementally for the live session, so the index answers "how many lines, how many errors, from what source, in this time slice" without opening any raw log. Size is small and bounded: buckets per shard are capped by the shard time span divided by the constant, and the counts degrade by merging adjacent buckets (never dropping counts), consistent with the catalog budget rule.
+- Scrub markers: the shard also stores event positions (launch, hot restart, hot reload, exit, CHANGELOG version, PR merged, first error and first warning offsets per bucket) as bucket and line offsets, so index-driven jump navigation (Stage 6) resolves targets without loading lines.
 
 **Touch list (new, each under 300 lines).**
 
@@ -185,6 +187,7 @@ Status: Not started
 - `src/modules/index/project/project-index-merge.ts`
 - `src/modules/index/project/project-index-rebuild.ts`
 - `src/modules/index/project/project-index-reader.ts`
+- `src/modules/index/project/project-index-buckets.ts` (time-bucket summaries and event offsets)
 - Edits: the three consumers above, finalize hook, trash cleanup
 
 **Acceptance.**
@@ -194,8 +197,9 @@ Status: Not started
 - Hard-deleting a raw log keeps its templates in the catalog and marks the shard `rawDeleted`.
 - Corrupt shard or catalog does not throw into the activation path; it logs to the output channel and rebuilds.
 - Consumers return the same F7/F8 results as before on the existing fixtures.
+- Each shard carries its exact line count and bucket summaries; summing bucket counts equals the shard line count and per-severity totals equal a raw-log scan; the live session's summaries advance incrementally without a full rewrite.
 
-**Tests.** Merge idempotence (merging the same shard twice is a no-op), schema-version rebuild, corruption recovery, hard-delete survival, consumer parity with existing aggregator and detector tests.
+**Tests.** Merge idempotence (merging the same shard twice is a no-op), schema-version rebuild, corruption recovery, hard-delete survival, consumer parity with existing aggregator and detector tests, bucket-summary correctness against a raw scan, incremental append for the live session, and bucket merging preserving totals.
 
 ---
 
@@ -354,6 +358,42 @@ Status: Not started
 - Manual check in the Extension Development Host.
 
 **Tests.** Pure `node:test` files for the shard window manager (load, unload, eviction order, budget accounting across N large synthetic shards), the k-way merge (two overlapping sessions, multiple sources, ties, untimestamped fallback block), prefix-sum extension with placeholder correction and scroll anchoring, event divider ordering, and per-source fold-count computation. Message handler tests for the new message types; catalog verification scripts; a filter test confirming source filtering works through `calcItemHeight()` and that dividers are never filtered.
+
+### Scrubbing and minimap
+
+**Today (verified in code, for reference).** The minimap is a canvas painted by `paintMinimap()` (`src/ui/viewer/viewer-scrollbar-minimap-paint.ts:101`) strictly from the in-memory loaded line items `allLines` (iterated at `viewer-scrollbar-minimap-paint.ts:169`; early return when `allLines.length === 0` at `:111`). Y positions come from `prefixSums` and `totalHeight` (`:114-117`, `:174`), severity comes from `it.level` (`:185`), one deterministic color per pixel row, sampled by `step` above `MM_SAMPLE_THRESHOLD = 50000` lines (`:99`, `:125`). Optional overlays also read loaded items: SQL density bands via `isLikelySqlLine` / `isLikelySlowSqlLine` on stripped line HTML and `sourceTag` (`:177-184`, `src/ui/viewer/viewer-scrollbar-minimap-sql.ts:20-30`), proportional bar width from line text length (`viewer-scrollbar-minimap-state.ts:152`), markdown heading ticks (`paint.ts:245-255`), and search markers from `matchIndices` (`paint.ts:277-289`). Click and drag map the pointer to `logContent.scrollTop = frac * totalHeight` (`src/ui/viewer/viewer-scrollbar-minimap-injected.ts:61-68`) and re-render the viewport on every move during drag (`:68`). Nothing in the minimap reads from the extension host or any index; with unloaded shards it would paint nothing for them.
+
+**Design.**
+
+1. **Minimap is the primary scrub control for the whole Stream.** In the Stream it paints from the project index, not from loaded lines, because most lines are not loaded. Loaded-line painting remains the source for file view (Logs) unchanged.
+2. **Index-driven paint.** The extension host sends the webview a compact scrub model (per bucket: time, line count, per-severity counts, per-source counts; plus event markers). The minimap reduces it per pixel row with the same priority rule as today (error over warning over performance and so on). Severity density per pixel comes from bucket counts; a pixel containing any error paints error. Sampling by `MM_SAMPLE_THRESHOLD` is not needed on this path because the model is already bucketed.
+3. **Exact scroll extent before any load.** Total scroll height and position mapping come from the sum of shard line counts times row height, adjusted by fold state using the index fold counts (Stage 6 folds). Placeholder heights equal index-derived heights, so the scrollbar total equals the index-derived total before any shard loads and the thumb does not jump when a shard loads (loaded shard heights replace placeholder heights through the prefix-sum correction and scroll anchoring already specified above). Filters change visible height through `calcItemHeight()` for loaded rows; for unloaded ranges, placeholder height uses index counts filtered by the active level and source flags (the index carries per-severity and per-source counts, so this needs no load).
+4. **Drag behavior.** During a drag the viewport shows placeholder rows plus a position readout computed from the summaries: time, version (from the Stage 4 overlay), and error and warning counts at the pointer position. Real lines load only when the drag pauses (debounced settle; delay is an internal constant). Fast drags never trigger shard loads. When the target moves far from an in-flight load, that load is cancelled (cancellation token on the load message; the shard window manager drops the result and does not count it against the budget). This replaces today's per-move `renderViewport(false)` for the Stream (`viewer-scrollbar-minimap-injected.ts:68`) with placeholder render while dragging.
+5. **Marks from the index.** Severity density plus ticks for launches and hot restarts, CHANGELOG versions and merged PRs, all from the index event offsets. Ticks use the existing design-system color tokens (no raw hex where a token exists).
+6. **Index-driven jump navigation.** Next and previous error, run (launch or hot restart), version and PR are resolved from the index without loading lines: the host returns the target shard and line offset, then the target shard loads (and neighbors per the jump rule above) and the view scrolls with anchoring. Exposed as commands and keyboard shortcuts, not new widgets.
+7. **Existing minimap features that depend on loaded line data.** Per the code above:
+   - Severity ticks: work for loaded ranges from `it.level`; for unloaded ranges they come from index bucket counts (no degradation in level coverage, coarser in position to bucket resolution).
+   - SQL density bands (heuristics on line HTML or `sourceTag`): keep working for loaded ranges only. For unloaded ranges they degrade: the index carries per-source counts, so a database source count per bucket can drive the band, but the keyword and slow-SQL text heuristics cannot run without line text. Slow-SQL shading is shown for loaded ranges only unless the index adds a slow-SQL count per bucket (not planned; deliberate non-goal for this stage).
+   - Proportional bar width (depends on line text length): not available for unloaded ranges; those paint at full width.
+   - Search markers (`matchIndices`): apply to loaded lines only until cross-shard search exists; search across unloaded ranges is out of scope for this stage and the minimap shows no search ticks there.
+   - Markdown heading ticks: file-view only, unchanged.
+   - Hidden-info "presence" strokes: use bucket counts for unloaded ranges.
+
+**Code structure.** New webview modules, each at most 300 lines of code and functions at most 30 lines: scrub model receiver and bucket-to-pixel reduction, index-driven paint, drag controller (placeholder render, settle debounce, load cancel), jump navigation, and host-side scrub-model provider that reads the Stage 2 reader. The existing minimap files stay the loaded-line path and are extended rather than rewritten (paint file is already at 292 lines, so new paint logic goes in a new module). Follows the viewer filter pattern in `.claude/rules/global.md`: classification stored at birth in `addToData()`, `calcItemHeight()` stays the single source of truth for visibility, `recalcHeights()` then `renderViewport(true)`, markers never filtered. The scrub model must not manipulate line heights directly.
+
+**New message types.** Host to webview: scrub model (full and incremental for the live session), jump target. Webview to host: scrub position settle, jump request, load cancel. Regenerate both webview message catalogs.
+
+**Acceptance (scrubbing).**
+
+- Scrollbar total height equals the index-derived total before any shard loads, and does not change by more than the placeholder-to-loaded correction when shards load (thumb does not jump).
+- A drag across N large shards triggers zero shard loads until the settle delay elapses; after settle, only the shards for the final position (and neighbors) load.
+- The minimap paints with zero raw lines loaded (index only).
+- Jump to next error across unloaded shards lands on the correct line (same line as a full-load scan finds), and likewise for previous error, run, version and PR.
+- Memory stays under the budget constant during repeated scrubbing (drag back and forth across all shards many times; loaded bytes never exceed the budget; cancelled loads are not counted).
+- In-flight loads are cancelled when the target moves far, and a cancelled load never replaces the viewport content.
+- Loaded-range overlays (severity, SQL density) still match today's output for a fully loaded file.
+
+**Tests (scrubbing).** Pure `node:test`: bucket-to-pixel reduction priority and totals, index-derived total height versus summed shard counts including fold and filter adjustments, drag controller (no load before settle, cancel on far move, settle triggers exactly one load set), jump resolution across unloaded shards against a synthetic multi-shard fixture, memory accounting under repeated scrub sequences. Message handler tests for the new message types; regenerate and verify both catalogs.
 
 ---
 
