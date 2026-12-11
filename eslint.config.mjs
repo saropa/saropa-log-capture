@@ -37,12 +37,39 @@ export default [{
         "no-duplicate-case": "warn",
         "no-self-assign": "warn",
         "no-unreachable": "warn",
+
+        // Off: nearly all of its reports are String(value || "") on fields of parsed JSON, which
+        // are typed unknown but hold text, so the noise buries the other rules.
+        "@typescript-eslint/no-base-to-string": "off",
+        // Off: it reports the initial values given to a variable before a try or a branch assigns
+        // it. Those are deliberate safe defaults, not mistakes.
+        "no-useless-assignment": "off",
+    },
+}, {
+    // Type-aware rules, limited to src/: that is what tsconfig.json covers, and a file outside
+    // the project would fail to parse when type information is requested.
+    files: ["src/**/*.ts"],
+    languageOptions: {
+        parserOptions: {
+            // Uses the nearest tsconfig.json, the same one the editor uses.
+            projectService: true,
+            tsconfigRootDir: import.meta.dirname,
+        },
+    },
+    rules: {
+        // A promise nobody awaits loses its error, and the user's click then does nothing visible.
+        "@typescript-eslint/no-floating-promises": "warn",
+        // An async function where a plain callback or a boolean is expected: rejections go
+        // unhandled, and `if (promise)` is always true.
+        "@typescript-eslint/no-misused-promises": "warn",
     },
 }, {
     // Test files need any for mocking
     files: ["src/test/**/*.ts"],
     rules: {
         "@typescript-eslint/no-explicit-any": "off",
+        // node:test's test() and describe() return promises that the runner itself awaits.
+        "@typescript-eslint/no-floating-promises": "off",
     },
 }, {
     // Single module emits the full webview client script as one template literal; line budget is higher than typical TS.
