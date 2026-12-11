@@ -69,6 +69,7 @@ When adding a new user-facing string, check this file first.
 
 | User-facing term | Code term | Definition |
 |------------------|-----------|------------|
+| **Stream** | `stream view` | Default view at the top of the left icon rail. A single-column, continuous stream of all runs, oldest at top and the live run at bottom, with thin divider lines between runs, versions and PRs. Repeated content folds to one line. |
 | **Signals** | `signals panel` | Cross-log view of all detected signals — errors, warnings, performance, SQL patterns. |
 | **Collections** | `collections panel` | Panel for managing named collections — rename, merge, open, delete. |
 | **Trash** | `trash panel` | Holding area for deleted logs before permanent removal. Restorable until emptied. |

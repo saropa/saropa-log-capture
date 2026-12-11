@@ -12,13 +12,13 @@ Created: 2026-12-10
 
 Raw per-log `.log` files stay exactly as they are: immutable, append-only shards. They are crash-safe, retention-friendly, and readable by external tools. A small, persisted, project-wide **index** sits above them. Analysis runs on the index. Raw lines are loaded only on drill-down.
 
-Merging everything into one global log file is explicitly rejected (see Non-goals and Wrong paths). It reintroduces the size problem the owner is trying to escape.
+Merging everything into one global log file is explicitly rejected (see Non-goals and Wrong paths). One log file is one Flutter debug run, which is the unit the extension was built to wrap and persist. The run is a real boundary and stays; files are not merely a size workaround. Merging them would destroy that boundary and reintroduce the size problem. The model keeps the boundary and removes the myopia: the viewer presents all runs as one continuous Stream with the boundaries drawn as dividers (Stage 6).
 
 ## Problem
 
 Projects produce huge numbers of logs, especially during builds. Individual files are massive and highly repetitive (the same lines, thousands of times, differing only in numbers, ids and timestamps).
 
-The viewer and the diagnosis tools treat one log file as the unit of work. That causes developer myopia: the developer reads one log at a time and never sees that the same problem has been in the last forty logs, or that a line first appeared three commits ago.
+One log file is one Flutter debug run. That boundary is correct and useful; the problem is that diagnosis stops at it. The viewer and the diagnosis tools treat one run as the whole world. That causes developer myopia: the developer reads one run at a time and never sees that the same problem has been in the last forty runs, or that a line first appeared three commits ago.
 
 Cross-log analysis exists today, but it is a workaround stitched on after the fact: it recomputes from per-log fingerprints on every call and forgets everything when raw logs are hard-deleted. The owner also wants each project's CHANGELOG and git pull requests (PRs) brought in, so logs can be grouped and tagged by the change that produced them.
 
@@ -287,35 +287,61 @@ Status: Not started
 
 ---
 
-## Stage 6 — Viewer
+## Stage 6 — Viewer: the Stream
 
 Status: Not started
 
-**Goal.** The project becomes the entry point; a single log becomes a zoom level.
+**Goal.** A new default view, **Stream**, shows every run of the project as one uninterrupted column, oldest at the top and the live run at the bottom, like terminal scrollback. Diagnosis no longer stops at the run boundary. Stream is a single column: no list plus detail layout, no range selection, no pattern table, no tab strip, no kind dropdown as primary UI.
 
-**Design.**
+**Placement.** Stream is the TOP item of the left icon rail, above Logs, and is shown by default. Logs stays as the file list for finding and managing runs.
 
-- Project timeline: logs as spans on a time or commit axis; commits, versions, PRs and builds as markers.
-- Issues view (signature-centric): first seen, last seen, logs affected, trend, suspect commit range, PR when enrichment is on. Click through to raw example lines in the log viewer.
-- What's new lens: templates never seen before, or whose rate jumps against the baseline.
-- Prefer command palette and settings over new widgets. Signals stay passive and hidden by default until the feature proves its value.
-- Follows `plans/guides/style-guide.md` and the single composable filter pattern in `.claude/rules/global.md`; no direct line-height manipulation.
-- New message types require regenerating the webview incoming and outbound catalogs.
+**Stream behavior.**
+
+- Run dividers: one thin divider line per run showing run name, time, commit and version. Scrolling crosses runs seamlessly.
+- CHANGELOG versions and PRs: same divider style, placed chronologically in the stream (uses Stage 4 commit order and Stage 5 PR data; when those are absent the dividers for them are simply not drawn).
+- Repetition folds: content identical or matching earlier runs (launch boilerplate, build output) folds to one line such as "same as previous 12 runs (340 lines)"; click expands it. Only what differs stays open. Matching uses the Stage 1 templates and the Stage 2 catalog.
+- Existing filters, search and level toggles apply across the whole stream, through the single composable filter pattern.
+- The live run is the end of the stream. Auto-follow at the bottom works like today's tail.
+- Clicking a run in Logs jumps the Stream to that run's divider.
+- Issues (cross-run problem recognition: the same error across runs is one problem, with first run, latest run and suspect commit or PR) surface in the existing Signals panel, not as a new tab in Stream. Signals stay passive and hidden by default until the feature proves its value.
+- Prefer command palette and settings over new widgets.
+
+**Main engineering risk: lazy cross-file loading.** Rendering the whole project at once is impossible, so the Stream must hold only a window of runs in memory.
+
+- Runs load lazily as the viewport approaches them and unload when far out of view.
+- Loaded content is bounded by a memory budget: an internal constant (single source of truth, shared with its test), self-accounted in bytes like the Stage 1 miner and Stage 2 catalog, not read from `process.memoryUsage()`. Never load all files at once.
+- Unloaded runs keep a placeholder with a known height, taken from the index (line count and fold state), so the scroll extent is stable.
+- Existing virtual scrolling and prefix-sum heights extend across files: one prefix-sum array over all runs, with placeholder heights corrected when a run loads. Scroll position is anchored to the line in view when a run above it loads or unloads, so the view never jumps.
+- Jump to a run (from Logs) loads the target run and its neighbors first, then scrolls.
+- Eviction order: farthest from the viewport first; the live run and the run being jumped to are never evicted.
+
+**Filter pattern compliance.** Follows `.claude/rules/global.md`: store classification on the line item in `addToData()`; set filter flags (for example `item.foldedAsRepeat`); `calcItemHeight()` is the single source of truth for visibility; call `recalcHeights()` then `renderViewport(true)`; set initial height correctly at birth; never manipulate heights directly. Dividers (run, version, PR) are markers and are never filtered or folded away. Folded repetition lines are not markers and respect the flags.
+
+**Code limits.** Every new file at most 300 lines of code, every function at most 30 lines, at most 4 parameters, nesting at most 3 levels; the Stream is split into small modules (run window manager, memory accounting, fold computation, divider rendering, jump handling).
 
 **Touch list.**
 
-- New: `src/ui/project/` panel provider and webview script modules (each under 300 lines), message handlers under `src/ui/provider/viewer-message-handler-*.ts`
-- Commands in `package.json` plus `npm run generate:list-commands`
+- New: `src/ui/stream/` (provider, run window manager, memory budget, fold computation, divider builders) and webview script modules, each under 300 lines
+- Message handlers under `src/ui/provider/viewer-message-handler-*.ts` (load run, unload run, jump to run)
+- Logs panel: click handler that sends the jump message
+- Signals panel: cross-run problem rows from the catalog
+- Rail registration and default-view setting in `package.json`, plus `npm run generate:list-commands`
 - Strings in `src/l10n/strings-*.ts` (English only), NLS keys in all locale files
+- New message types require regenerating the webview incoming and outbound catalogs
 
 **Acceptance.**
 
-- Opening the timeline on a 1000-log project renders without reading any raw log.
-- Issues view rows match catalog data; drill-down opens the correct log at the correct line.
-- Kind facet filter and grouping verified; build failures appear in the Issues view by default.
+- Opening the Stream on a 1000-run project renders the viewport without reading any raw log other than the runs in or near the viewport.
+- Scrolling across N large runs keeps loaded content under the memory budget constant; unloaded runs are evicted farthest first and the live run is never evicted.
+- Run, version and PR dividers appear in correct chronological order; scrolling across a divider has no jump or gap.
+- Fold counts are correct: "same as previous K runs (M lines)" matches the template data, and expanding restores the exact lines.
+- Filters, search and level toggles apply across all loaded and placeholder runs; dividers survive every filter.
+- Auto-follow at the bottom works with the live run.
+- Clicking a run in Logs scrolls the Stream to that run's divider.
+- Cross-run issues appear in the Signals panel with first run, latest run and suspect commit or PR; click-through opens the correct raw line.
 - Manual check in the Extension Development Host.
 
-**Tests.** Message handler tests for new message types, catalog verification scripts, pure view-model tests for sorting and trend.
+**Tests.** Pure `node:test` files for the run window manager (load, unload, eviction order, budget accounting across N large synthetic runs), prefix-sum extension with placeholder correction and scroll anchoring, divider ordering, and fold-count computation. Message handler tests for the new message types; catalog verification scripts; a filter test confirming dividers are never filtered.
 
 ---
 
@@ -331,6 +357,7 @@ Status: Not started
 - **Index corruption.** Mitigation: per-log shards, append-only JSONL, `schemaVersion`, and a cold rebuild path from shards and from raw logs.
 - **Finalize cost on huge files.** Mitigation: reuse the scanner's existing line cap and skip rules; template mining is bounded in memory and time; incremental mining during capture only where cheap.
 - **Central metadata whole-file writes.** The existing read-merge-write pattern is slow and contention-prone. Mitigation: the index uses per-log shards and never writes through the central file; Stage 0 reduces its read cost.
+- **Stream memory and scroll stability.** Cross-file lazy loading can blow the memory budget or make the scroll position jump. Mitigation: byte-accounted budget, placeholder heights from the index, prefix-sum anchoring, farthest-first eviction (Stage 6).
 - **History retention vs privacy.** Templates outlive raw logs. Templates contain normalized text only (numbers, ids replaced); an index purge command removes all of it.
 
 ## Open decisions (owner)
