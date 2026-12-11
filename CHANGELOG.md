@@ -27,8 +27,7 @@ cspell:disable
 
 ---
 
-## [9.11.0] - Unreleased
-
+## [9.11.0]
 Other extensions can now send their output to Saropa Capture without a debug run, attach clickable file links to it, and find out whether each line was captured, with a new guide that explains how. [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#v9-11-0)
 
 ### Added
