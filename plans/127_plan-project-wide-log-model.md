@@ -96,6 +96,7 @@ Status: Not started
 1. Persist branch, dirty flag and full commit sha in `SessionMeta`. The git adapter already collects them; they are only written to the text header today.
 2. Rename one of the two exported `normalizeLine` functions so the name collision disappears. The index stages depend on knowing exactly which normalization is in use.
 3. Fix `metadata-loader.ts` so the central JSON is loaded once per call, not once per log.
+4. Always write per-line timestamps at capture; the timestamp setting becomes display-only (DECIDED, owner). New captures always record a timestamp on every line, so cross-file interleave in Stage 6 has data to work with regardless of the setting. Older logs without timestamps keep the header-start-time fallback.
 
 **Touch list.**
 
@@ -103,14 +104,16 @@ Status: Not started
 - The git integration adapter that builds the header (`src/modules/integrations/` git provider)
 - `src/modules/analysis/error-fingerprint-pure.ts` or `src/modules/misc/line-normalize.ts` (rename) plus all importers
 - `src/modules/misc/metadata-loader.ts`
+- `src/modules/capture/log-session-helpers.ts` (item 4: always prefix written lines with a timestamp; the setting only controls viewer display)
 
 **Acceptance.**
 
 - A finalized log's metadata contains branch, dirty flag and full sha; older logs without them load without error.
 - Exactly one exported `normalizeLine` per name across `src/`; `npm run check-types` clean.
 - Loading N logs reads the central metadata file once (assert with a read counter).
+- A capture with the timestamp setting off still writes a timestamp on every line of the file; the viewer hides the timestamps.
 
-**Tests.** Metadata round-trip with and without the new fields; loader read-count test; existing fingerprint tests pass unchanged after the rename.
+**Tests.** Metadata round-trip with and without the new fields; loader read-count test; existing fingerprint tests pass unchanged after the rename; capture test with the timestamp setting off asserting every written line carries a timestamp.
 
 ---
 
@@ -367,12 +370,12 @@ Status: Not started
 - **Finalize cost on huge files.** Mitigation: reuse the scanner's existing line cap and skip rules; template mining is bounded in memory and time; incremental mining during capture only where cheap.
 - **Central metadata whole-file writes.** The existing read-merge-write pattern is slow and contention-prone. Mitigation: the index uses per-log shards and never writes through the central file; Stage 0 reduces its read cost.
 - **Stream memory and scroll stability.** Lazy loading and merging across shards can blow the memory budget or make the scroll position jump. Mitigation: byte-accounted budget, placeholder heights from the index, prefix-sum anchoring, farthest-in-time-first eviction, live session never evicted (Stage 6).
-- **Cross-file interleaving needs per-line timestamps.** Timestamps are config-gated today (`src/modules/capture/log-session-helpers.ts`), so logs captured without them cannot be interleaved line by line. Design: lines without timestamps fall back to the header start time plus line order and stay as one contiguous block. Recommendation: turn timestamps on by default for new captures (existing logs keep the fallback). Recorded as an open decision for the owner.
+- **Cross-file interleaving needs per-line timestamps.** Timestamps were config-gated (`src/modules/capture/log-session-helpers.ts`), so logs captured without them could not be interleaved line by line. Mitigated for new captures by the owner decision: per-line timestamps are always written and the setting only controls display (Stage 0, item 4). Logs captured before that change keep the fallback: lines without timestamps sit at the header start time plus line order as one contiguous block.
 - **History retention vs privacy.** Templates outlive raw logs. Templates contain normalized text only (numbers, ids replaced); an index purge command removes all of it.
 
 ## Open decisions (owner)
 
-- **Timestamps on by default for new captures?** Plan recommends yes: the Stream's cross-file interleave depends on per-line timestamps, which are config-gated today. Owner to decide; without it, new logs without timestamps fall back to the contiguous-block placement.
+None open.
 
 ## Wrong paths
 
