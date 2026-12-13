@@ -57,6 +57,7 @@ import { scheduleMaybeAutoEnableAiFromLanguageModels } from './modules/ai/ai-aut
 import { maybeShowRatePrompt } from './modules/engagement/rate-notice';
 import { startFlutterCrashWatcher } from './modules/integrations/flutter-crash-watcher';
 import { registerScreenshotCapture } from './modules/screenshot/screenshot-wiring';
+import { registerVmInspect } from './modules/vm-inspect/vm-inspect-wiring';
 
 export interface ActivationRefs {
     readonly api: SaropaLogCaptureApi;
@@ -312,6 +313,8 @@ export function runActivation(context: vscode.ExtensionContext, outputChannel: v
             });
         },
     });
+    /* Live app inspection: Flutter errors, memory and web requests from the VM Service, saved beside the log. */
+    registerVmInspect({ context, sessionManager, log: (msg) => outputChannel.appendLine(msg) });
     const openSessionForReplay = async (uri: vscode.Uri): Promise<void> => {
         await vscode.commands.executeCommand('saropaCapture.logViewer.focus');
         await viewerProvider.loadFromFile(uri, { replay: true });

@@ -13,6 +13,7 @@ export const SIDECAR_EXTENSIONS = [
     '.crash-dumps.json',
     '.linux.log',
     '.requests.json',
+    '.vm-inspect.json',
     '.queries.json',
     '.browser.json',
     '.security.json',

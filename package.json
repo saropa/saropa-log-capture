@@ -2754,6 +2754,12 @@
           "type": "boolean",
           "title": "%config.integrations.adbLogcat.captureAnr.title%"
         },
+        "saropaCapture.integrations.vmInspect.enabled": {
+          "default": true,
+          "description": "Connect to a running Flutter debug app (Dart VM Service, local machine only) and save Flutter framework errors with stack traces, a memory snapshot taken when an error fires, and the app's web requests (method, address without query values, status, timing; never headers or bodies) beside the log as <log>.vm-inspect.json. Debug and profile builds only. Turn off to stop all live inspection.",
+          "type": "boolean",
+          "title": "%config.integrations.vmInspect.enabled.title%"
+        },
         "saropaCapture.integrations.screenshots.enabled": {
           "default": true,
           "description": "Allow debug screenshot capture (Flutter VM Service) to run. On by default. Captures fire on trigger events only (errors by default; warnings/navigation opt-in) plus the manual command. This is the switch the Options → Integrations checkbox and the viewer footer camera icon bind to; turn off to stop all screenshot capture.",
