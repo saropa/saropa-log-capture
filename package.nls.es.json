@@ -320,6 +320,7 @@
   "config.integrations.performance.sampleIntervalSeconds.title": "Seconds between periodic memory samples.",
   "config.integrations.performance.snapshotAtStart.title": "Capture CPU and RAM snapshot at session start.",
   "config.integrations.screenshots.cooldownMs.title": "Minimum gap between screenshot captures (ms).",
+  "config.integrations.vmInspect.enabled.title": "Save live Flutter errors, memory and web requests from a running debug app. On by default.",
   "config.integrations.screenshots.enabled.title": "Allow debug screenshot capture (Flutter VM Service). On by default.",
   "config.integrations.screenshots.maxPerLog.title": "Maximum screenshots per log file.",
   "config.integrations.screenshots.skipNearDuplicates.title": "Skip Near-Duplicate Screenshots",

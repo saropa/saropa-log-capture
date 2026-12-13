@@ -28,6 +28,12 @@ cspell:disable
 ---
 
 ## [Unreleased]
+When you debug a Flutter app, Saropa Capture now also saves its Flutter errors, memory use and web requests next to the log. [saropa.com](https://saropa.com/developers/saropa-log-capture/changelog/#unreleased)
+
+### Added
+
+- Live app inspection: while a Flutter debug app runs, each Flutter error adds a marker line to the log with the error, its library, the app's memory use and the count of failed web requests. The full error with stack trace, a memory snapshot (largest classes) and the app's web requests (method, address, status, timing) are saved beside the log as `<log>.vm-inspect.json`. Request headers, bodies and query values are never saved. Works in debug and profile runs; turn it off with `saropaCapture.integrations.vmInspect.enabled`
+- Shared `.slc` bundles include the new `.vm-inspect.json` file
 
 ### Internal
 
