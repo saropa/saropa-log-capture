@@ -3340,9 +3340,9 @@
   },
   "description": "%description%",
   "dependencies": {
-    "google-auth-library": "^11.3.4",
+    "google-auth-library": "^11.4.0",
     "jszip": "^3.10.2",
-    "ws": "^8.23.0"
+    "ws": "^8.23.2"
   },
   "overrides": {
     "serialize-javascript": "^7.1.3",
